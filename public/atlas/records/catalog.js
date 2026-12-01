@@ -64,6 +64,8 @@ function display(value) { return value === null || value === undefined ? 'Not su
 function datum(label,value) { const item = make('div','',''); item.append(make('dt','',label),make('dd','',value)); return item; }
 /** @param {string} title @param {JsonValue} value @returns {HTMLDetailsElement} */
 function rawDetails(title,value) { const details = make('details','',''); details.append(make('summary','',title)); details.addEventListener('toggle',() => { if (details.open && !details.querySelector('pre')) details.append(make('pre','',JSON.stringify(value,null,2))); }); return details; }
+/** @param {string} title @param {JsonValue} value @returns {HTMLDetailsElement} */
+function expandedRawDetails(title,value) { const details = rawDetails(title,value); details.append(make('pre','',JSON.stringify(value,null,2))); details.open = true; return details; }
 /** @param {string} filename @param {JsonValue} value @returns {void} */
 function download(filename,value) { const url = URL.createObjectURL(new Blob([JSON.stringify(value,null,2) + '\n'],{type:'application/json;charset=utf-8'})); const item = make('a','',''); item.href = url; item.download = filename; document.body.append(item); item.click(); item.remove(); setTimeout(() => URL.revokeObjectURL(url),1000); }
 /** @param {string} path @param {AbortSignal} signal @returns {Promise<JsonValue>} */
@@ -90,6 +92,8 @@ function canvasContext(canvas) { const context = canvas.getContext('2d'); if (!c
 function identity(record) { if (field(record,'sentinel') === true) return `Unknown cell · raw sentinel ${display(field(record,'cellId'))}`; return record.nci !== null ? `NCI ${record.nci}` : record.eci !== null ? `ECI ${record.eci}` : record.name; }
 /** @param {CatalogRecord} record @param {Registry} registry @returns {string} */
 function carrierLabel(record,registry) { if (!record.carriers.length) return record.layer === 'documentedPlans' ? `Document label ${display(field(record,'plannedCarrierName'))}; no broadcast identity` : 'No cell-network identity supplied'; if (record.carriers.length > 1) return `${record.carriers.length} network codes · source context`; const code = record.carriers[0]; const carrier = registry.carriers.find(item => item.code === code); return `${carrier ? carrier.name : 'Assignment unresolved'} · ${code}`; }
+/** @param {CatalogRecord} record @param {Registry} registry @returns {string[]} */
+function carrierNetworkLabels(record,registry) { return record.carriers.map(code => { const carrier = registry.carriers.find(item => item.code === code); return `${carrier ? carrier.name : 'Unresolved network assignment'} · ${code}${carrier?.status === 'historical' ? ' (dated assignment)' : ''}`; }); }
 /** @param {CatalogRecord[]} records @param {number} aspect @returns {Viewport|null} */
 function fitViewport(records,aspect) {
   const positions = records.flatMap(record => record.lat !== null && record.lon !== null ? [mercator(record.lat,record.lon)] : []); if (!positions.length) return null;
@@ -104,6 +108,9 @@ function asRadio(value) { if (value !== 'lte' && value !== 'nr') throw new Error
 async function start(manifest,registry,pciIndex,records,mapContext) {
   const canvasNode = node('map'); if (!(canvasNode instanceof HTMLCanvasElement)) throw new Error('The local geographic canvas is missing.'); const canvas = canvasNode; const context = canvasContext(canvas);
   const queryInput = input('query'); const viewSelect = select('view'); const layerSelect = select('layer'); const carrierSelect = select('carrier'); const radioSelect = select('radio');
+  const inspectorNode = node('record-inspector'); if (!(inspectorNode instanceof HTMLDialogElement)) throw new Error('The record inspector must be a native dialog. Restore the complete prepared Atlas interface.'); const inspector = inspectorNode;
+  /** @type {HTMLElement|null} */ let inspectorReturnFocus = null;
+  /** @type {string|null} */ let inspectorReturnRecordKey = null;
   const specByLayer = new Map(manifest.layers.map(layer => [layer.id,layer]));
   const retainedCoverage = new Map(records.filter(record => record.layer === 'coverage').map(record => {
     const bounds = coverageBounds({key:record.key,layer:'coverage',lat:record.lat,lon:record.lon,raw:rawRecord(record)});
@@ -131,23 +138,20 @@ async function start(manifest,registry,pciIndex,records,mapContext) {
   const order = {coverage:0,lte:3,nr:4,outliers:8,flyover:6,flyoverCatalog:5,wifi:2,smallCells:1,registeredSites:1,independentLte:7,independentNr:7,documentedPlans:9};
   let drawRecords = [...filtered].sort((a,b) => order[a.layer] - order[b.layer]);
   const recordsByKey = new Map(records.map(record => [record.key,record]));
-  const carriersByCode = new Map(registry.carriers.map(carrier => [carrier.code,carrier]));
   /** @type {Map<string,StreetRecord>} */
   const streetRecordsByKey = new Map(records.map(record => {
     const source = retainedCoverage.get(record.key);
     const spec = specByLayer.get(record.layer);
     if (record.layer === 'coverage' && !source) throw new Error(`Coverage ${record.id} has no retained source bounds for the street map.`);
     if (!spec) throw new Error(`Source layer ${record.layer} has no retained manifest label for the street map.`);
-    const networkLabels = record.carriers.map(code => {
-      const carrier = carriersByCode.get(code);
-      return `${carrier ? carrier.name : 'Unresolved network assignment'} · ${code}${carrier?.status === 'historical' ? ' (dated assignment)' : ''}`;
-    });
+    const networkLabels = carrierNetworkLabels(record,registry);
     return [record.key,{key:record.key,title:identity(record),sourceLabel:spec.label,coordinateRole:record.role,networkLabels,layer:record.layer,lat:record.lat,lon:record.lon,carrierCodes:[...record.carriers],bounds:source ? source.sourceBounds : null}];
   }));
   if (recordsByKey.size !== records.length || streetRecordsByKey.size !== records.length) throw new Error('The catalog contains duplicate record keys; street-map selection requires a unique source key.');
   const streetMap = await createStreetMap(node('street-map'),node('west-coast-map'),mapContext,key => {
     const record = recordsByKey.get(key);
     if (!record) throw new Error(`Selected street-map source key ${key} is absent from the retained catalog.`);
+    if (!inspector.open) node('street-map').focus({preventScroll:true});
     showRecord(record);
   });
   /** @param {CatalogRecord[]} rows @returns {StreetRecord[]} */
@@ -169,6 +173,22 @@ async function start(manifest,registry,pciIndex,records,mapContext) {
   updateSelectionSummary(null);
   /** @param {string} message @returns {void} */
   function reportSourceFieldsError(message) { const error = node('error'); error.dataset.operation = 'source-fields'; error.textContent = message; error.hidden = false; }
+  /** @returns {void} */
+  function rememberInspectorFocus() { const active = document.activeElement; inspectorReturnFocus = active instanceof HTMLElement && !inspector.contains(active) ? active : null; inspectorReturnRecordKey = active instanceof HTMLButtonElement ? active.dataset.recordKey || null : null; }
+  /** @returns {void} */
+  function revealInspector() { const error = node('error'); if (error.dataset.operation === 'source-fields') { error.hidden = true; delete error.dataset.operation; } if (!inspector.open) inspector.showModal(); node('detail').focus({preventScroll:true}); }
+  inspector.addEventListener('close',() => {
+    if (inspector.open) return;
+    if (node('detail').querySelector('[data-payload-state="loading"]')) currentDetail?.abort();
+    const retainedButton = inspectorReturnRecordKey === null ? null : [...node('list').querySelectorAll('button[data-record-key]')].find(item => item instanceof HTMLButtonElement && item.dataset.recordKey === inspectorReturnRecordKey);
+    const target = inspectorReturnFocus?.isConnected ? inspectorReturnFocus : retainedButton instanceof HTMLButtonElement ? retainedButton : node('street-map');
+    target.focus({preventScroll:true}); inspectorReturnFocus = null; inspectorReturnRecordKey = null;
+  });
+  node('street-map-read-details').addEventListener('click',event => {
+    event.preventDefault();
+    if (selected === null) { reportSourceFieldsError('Select a map point or matching record before opening its full inspector.'); return; }
+    showRecord(selected);
+  });
   node('street-map').addEventListener('click',event => {
     if (!(event.target instanceof Element)) return;
     const anchor = event.target.closest('a[data-testid="street-map-popup-fields"]');
@@ -178,8 +198,10 @@ async function start(manifest,registry,pciIndex,records,mapContext) {
     if (!recordKey || selected === null || selected.key !== recordKey || panel.dataset.recordKey !== recordKey) { event.preventDefault(); reportSourceFieldsError('The selected map record changed before its retained fields could be opened. Select the marker again, then choose All retained fields.'); return; }
     const fields = panel.querySelector('[data-testid="catalog-source-fields"]');
     if (!(fields instanceof HTMLDetailsElement)) { event.preventDefault(); reportSourceFieldsError('The complete retained source fields panel is missing for the selected record. Reload the prepared Atlas interface.'); return; }
-    fields.open = true;
-    const error = node('error'); if (error.dataset.operation === 'source-fields') { error.hidden = true; delete error.dataset.operation; }
+    event.preventDefault(); showRecord(selected);
+    const currentFields = node('detail').querySelector('[data-testid="catalog-source-fields"]');
+    if (!(currentFields instanceof HTMLDetailsElement)) { reportSourceFieldsError('The complete retained source fields panel is missing for the selected record. Reload the prepared Atlas interface.'); return; }
+    currentFields.open = true;
   },{capture:true});
 
   /** @returns {void} */
@@ -280,17 +302,22 @@ async function start(manifest,registry,pciIndex,records,mapContext) {
     const pages = Math.max(1,Math.ceil(filtered.length / pageSize)); node('page').textContent = `${page + 1} / ${pages}`; button('previous').disabled = page === 0; button('next').disabled = page + 1 >= pages; button('download').disabled = filtered.length === 0;
   }
   /** @returns {void} */
-  function emptyDetail() { const detail = node('detail'); const title = make('h3','','Choose a matching record to follow its evidence.'); title.id = 'detail-title'; detail.replaceChildren(title,make('p','','Full identities, coordinate meaning, source dates, and retained fields appear here. Coverage wire and virtual camera paths load only on request.')); delete detail.dataset.recordKey; }
+  function emptyDetail() { if (inspector.open) inspector.close(); const detail = node('detail'); const title = make('h3','','Choose a matching record to follow its evidence.'); title.id = 'detail-title'; detail.replaceChildren(title,make('p','','Full identities, coordinate meaning, source dates, and retained fields appear here. Selecting a coverage record or Flyover tour also loads its complete local payload.')); delete detail.dataset.recordKey; }
   /** @param {CatalogRecord} record @returns {void} */
-  function showRecord(record) { selected = record; cameraFrames = []; currentDetail?.abort(); currentDetail = new AbortController(); streetMap.selectRecord(record.key); updateSelectionSummary(record); list(); detail(record,currentDetail.signal); drawLater(); }
+  function showRecord(record) {
+    if (!inspector.open) rememberInspectorFocus();
+    if (selected?.key === record.key && node('detail').dataset.recordKey === record.key && currentDetail !== null && !currentDetail.signal.aborted) { revealInspector(); return; }
+    selected = record; cameraFrames = []; currentDetail?.abort(); currentDetail = new AbortController(); streetMap.selectRecord(record.key); updateSelectionSummary(record); list(); detail(record,currentDetail.signal); inspector.scrollTop = 0; revealInspector(); drawLater();
+  }
   /** @param {CatalogRecord} record @returns {void} */
-  function openRecord(record) { showRecord(record); node('detail').focus(); }
+  function openRecord(record) { showRecord(record); }
   /** @param {CatalogRecord} record @param {AbortSignal} signal @returns {void} */
   function detail(record,signal) {
     const panel = node('detail'); panel.replaceChildren(); panel.dataset.recordKey = record.key;
     const title = make('h3','',identity(record)); title.id = 'detail-title'; title.dataset.testid = 'catalog-detail-title';
     panel.append(title,make('p','',record.role),make('p','','Observation time: unknown / not supplied. A returned estimate, a resource anchor, and an administrative location are different claims. No independently verified full-identity-to-physical-site link is established.'));
-    const fields = make('dl','',''); fields.append(datum('Source layer',specByLayer.get(record.layer)?.label || record.layer),datum('Latitude / longitude',record.lat === null || record.lon === null ? 'Unplotted; original source coordinate system retained' : `${record.lat}, ${record.lon}`),datum('Network label',carrierLabel(record,registry)),datum('Full NR NCI',record.nci || 'Not supplied'),datum('Full LTE ECI',record.eci || (field(record,'sentinel') === true ? 'Unknown-cell sentinel; not a valid ECI' : 'Not supplied')),datum('TAC',record.tac || 'Not supplied'),datum('Radio / channel',`${record.radio ? record.radio.toUpperCase() : 'Not supplied'} / ${record.channel || 'Not supplied'}`),datum('PCI assignment / raw value',record.pci === null ? 'Not supplied / unassigned' : `${record.pci}${record.layer === 'outliers' ? ' · raw outlier' : ''}`),datum('Source horizontal accuracy',field(record,'hAccMetres') === null ? 'Not supplied' : `${display(field(record,'hAccMetres'))} m; source field, not surveyed-site proof`),datum('Provider coverage range',field(record,'providerRangeMetres') === null ? 'Not supplied' : `${display(field(record,'providerRangeMetres'))} m; not horizontal accuracy`),datum('Provider first / last dates',`${display(field(record,'firstSeen'))} / ${display(field(record,'lastSeen'))}`),datum('Source administrative date',display(field(record,'sourceDate')))); panel.append(fields);
+    const networks = carrierNetworkLabels(record,registry);
+    const fields = make('dl','',''); fields.append(datum('Carrier / network names and codes',networks.length ? networks.join('; ') : carrierLabel(record,registry)),datum('Source layer',specByLayer.get(record.layer)?.label || record.layer),datum('Source record key',record.key),datum('Retained record ID',record.id),datum('Latitude / longitude',record.lat === null || record.lon === null ? 'Unplotted; original source coordinate system retained' : `${record.lat}, ${record.lon}`),datum('Full NR NCI',record.nci || 'Not supplied'),datum('Full LTE ECI',record.eci || (field(record,'sentinel') === true ? 'Unknown-cell sentinel; not a valid ECI' : 'Not supplied')),datum('TAC',record.tac || 'Not supplied'),datum('Radio / channel',`${record.radio ? record.radio.toUpperCase() : 'Not supplied'} / ${record.channel || 'Not supplied'}`),datum('PCI assignment / raw value',record.pci === null ? 'Not supplied / unassigned' : `${record.pci}${record.layer === 'outliers' ? ' · raw outlier' : ''}`),datum('Source horizontal accuracy',field(record,'hAccMetres') === null ? 'Not supplied' : `${display(field(record,'hAccMetres'))} m; source field, not surveyed-site proof`),datum('Provider coverage range',field(record,'providerRangeMetres') === null ? 'Not supplied' : `${display(field(record,'providerRangeMetres'))} m; not horizontal accuracy`),datum('Provider first / last dates',`${display(field(record,'firstSeen'))} / ${display(field(record,'lastSeen'))}`),datum('Source administrative date',display(field(record,'sourceDate')))); panel.append(fields);
     if (record.layer === 'coverage') {
       const bounds = coverageBounds({key:record.key,layer:'coverage',lat:record.lat,lon:record.lon,raw:rawRecord(record)});
       fields.append(datum('Retained grid latitude bounds · south / north',`${bounds.south} / ${bounds.north}`),datum('Retained grid longitude bounds · west / east',`${bounds.west} / ${bounds.east}`));
@@ -303,24 +330,27 @@ async function start(manifest,registry,pciIndex,records,mapContext) {
     const actions = make('div','actions',''); actions.append(action('Download retained record ↓',() => download(`atlas-record-${record.layer}-${record.id.replace(/[^a-z0-9_-]/gi,'-')}.json`,{layer:record.layer,coordinateRole:record.role,record:rawRecord(record)}),'catalog-download-record'));
     const sourceUrl = field(record,'sourceUrl'); if (typeof sourceUrl === 'string') { const parsed = new URL(sourceUrl); if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) actions.append(link('Open published source ↗',sourceUrl)); }
     actions.append(link('Read source interpretation ↗','../index.html'));
-    const sourceFields = rawDetails('Complete retained source fields',rawRecord(record)); sourceFields.dataset.testid = 'catalog-source-fields';
+    const sourceFields = expandedRawDetails('Complete retained source fields',rawRecord(record)); sourceFields.dataset.testid = 'catalog-source-fields';
     panel.append(actions,sourceFields);
     const networkCards = registry.carriers.filter(carrier => record.carriers.includes(carrier.code));
     if (networkCards.length) {
-      const labels = make('details','',''); labels.append(make('summary','','Network names, assignment dates, and sources'));
+      const labels = make('details','',''); labels.open = true; labels.append(make('summary','','Network names, assignment dates, and sources'));
       for (const carrier of networkCards) { labels.append(make('h4','',`${carrier.name} · ${carrier.code}`),make('p','',`${carrier.status} · evidence date ${carrier.asOf || 'not supplied'}. ${carrier.note}`)); for (const source of registry.sources.filter(source => carrier.sourceIds.includes(source.id))) labels.append(link(source.title + ' ↗',source.url),' '); }
       panel.append(labels);
     }
     if (record.layer === 'independentLte' || record.layer === 'independentNr') panel.append(make('p','','Cell measurements: OpenCellID via mcc-mnc.org mirror, CC BY-SA 4.0. Database first/last dates describe the provider’s record, not an observation by this Mac. The provider’s range is not horizontal accuracy. Source-specific reuse questions remain unresolved; no vendor license grant or endorsement is asserted. See the source and data notices for each source family.'));
     if (record.layer === 'coverage' || record.layer === 'outliers') {
-      const load = action('Load native coverage wire and qualified postings',() => { loadCoverage(record,load,panel,signal); },'catalog-load-wire'); actions.append(load);
+      const payload = make('section','native-payload',''); payload.dataset.testid = 'catalog-native-payload'; panel.append(payload);
+      const load = action('Load native coverage wire and qualified postings',() => { loadCoverage(record,load,payload,signal); },'catalog-load-wire'); actions.append(load);
       panel.append(rawDetails('Native coverage schema · LTE tag 5 / NR tag 6',manifest.coverageSchema));
+      loadCoverage(record,load,payload,signal);
     }
-    if (record.layer === 'flyover' && record.detailPath) { const load = action('Load virtual camera sequence',() => { loadTour(record,load,panel,signal); },'catalog-load-tour'); actions.append(load); }
+    if (record.layer === 'flyover') { const payload = make('section','native-payload',''); payload.dataset.testid = 'catalog-tour-payload'; panel.append(payload); const load = action('Load virtual camera sequence',() => { loadTour(record,load,payload,signal); },'catalog-load-tour'); actions.append(load); loadTour(record,load,payload,signal); }
   }
   /** @param {CatalogRecord} record @param {HTMLButtonElement} load @param {HTMLElement} panel @param {AbortSignal} signal @returns {Promise<void>} */
   async function loadCoverage(record,load,panel,signal) {
-    load.disabled = true; const progress = make('p','','Loading the selected native coverage payload…'); progress.setAttribute('role','status'); panel.append(progress);
+    if (signal.aborted || selected?.key !== record.key || load.dataset.payloadState === 'loading' || load.dataset.payloadState === 'loaded') return;
+    load.disabled = true; load.dataset.payloadState = 'loading'; load.textContent = 'Loading native coverage payload…'; const progress = make('p','','Loading the selected native coverage payload…'); progress.setAttribute('role','status'); panel.replaceChildren(progress);
     try {
       if (!record.detailPath) throw new Error('This record has no source coverage detail file.');
       const chunk = validateCoverageChunk(await localJson(record.detailPath,signal));
@@ -331,19 +361,22 @@ async function start(manifest,registry,pciIndex,records,mapContext) {
       const wrap = make('div','table-wrap',''); const table = make('table','',''); table.dataset.testid = 'catalog-postings'; const caption = make('caption','',`Qualified source postings for ${source.id}`); const head = make('thead','',''); const header = make('tr','','');
       for (const label of ['Radio','Network / carrier','Channel','Context PCIs','Band','Count','RSRP raw']) { const th = make('th','',label); th.scope = 'col'; header.append(th); } head.append(header); const body = make('tbody','','');
       for (const posting of postings) { const row = make('tr','',''); const carrier = registry.carriers.find(item => item.code === posting.carrier); for (const value of [posting.radio.toUpperCase(),`${posting.carrier || 'Not supplied'} · ${carrier ? carrier.name : 'Assignment unresolved'}`,posting.channel || 'Not supplied',posting.pcis.join(', ') || 'No PCI supplied',posting.band || 'Not supplied',posting.count || 'Not supplied',posting.rsrpRaw || 'Not supplied']) row.append(make('td','',value)); body.append(row); }
-      table.append(caption,head,body); wrap.append(table); panel.append(wrap,rawDetails('Complete selected native coverage payload',source.raw),action('Download native payload ↓',() => download(`atlas-coverage-${source.id}.json`,{record:source.raw,schema:manifest.coverageSchema}),'catalog-download-wire'));
-    } catch (error) { if (!signal.aborted) { progress.textContent = error instanceof Error ? error.message : 'The selected native coverage payload could not be loaded.'; progress.setAttribute('role','alert'); load.disabled = false; } }
+      const sourceFields = expandedRawDetails('Complete selected native coverage payload',source.raw); sourceFields.dataset.testid = 'catalog-native-source-fields';
+      table.append(caption,head,body); wrap.append(table); panel.append(wrap,sourceFields,action('Download native payload ↓',() => download(`atlas-coverage-${source.id}.json`,{record:source.raw,schema:manifest.coverageSchema}),'catalog-download-wire')); load.dataset.payloadState = 'loaded'; load.textContent = 'Native coverage payload loaded';
+    } catch (error) { if (!signal.aborted && selected?.key === record.key) { progress.textContent = error instanceof Error ? error.message : 'The selected native coverage payload could not be loaded.'; progress.setAttribute('role','alert'); load.dataset.payloadState = 'failed'; load.textContent = 'Retry native coverage payload'; load.disabled = false; } }
   }
   /** @param {CatalogRecord} record @param {HTMLButtonElement} load @param {HTMLElement} panel @param {AbortSignal} signal @returns {Promise<void>} */
   async function loadTour(record,load,panel,signal) {
-    load.disabled = true; const progress = make('p','','Loading the original virtual camera sequence…'); progress.setAttribute('role','status'); panel.append(progress);
+    if (signal.aborted || selected?.key !== record.key || load.dataset.payloadState === 'loading' || load.dataset.payloadState === 'loaded') return;
+    load.disabled = true; load.dataset.payloadState = 'loading'; load.textContent = 'Loading complete camera sequence…'; const progress = make('p','','Loading the original virtual camera sequence…'); progress.setAttribute('role','status'); panel.replaceChildren(progress);
     try {
       if (!record.detailPath) throw new Error('The selected Flyover record has no camera-path file.'); const tour = validateTour(await localJson(record.detailPath,signal)); if (signal.aborted || selected?.key !== record.key) return;
       cameraFrames = tour.frames; progress.textContent = `${tour.frames.length} virtual camera frames loaded. The sequence is a map resource, not an observed route or visit.`;
       const fit = fitViewport(tour.frames.map(frame => ({...record,lat:frame.lat,lon:frame.lon})),canvas.clientWidth / canvas.clientHeight); if (fit) view = fit; drawLater();
       const wrap = make('div','table-wrap',''); const table = make('table','',''); table.dataset.testid = 'catalog-camera-frames'; const caption = make('caption','','All source camera-frame coordinates; original angular/animation fields are in the complete source payload.'); const head = make('thead','',''); const header = make('tr','',''); for (const label of ['Frame','Latitude','Longitude']) { const th = make('th','',label); th.scope = 'col'; header.append(th); } head.append(header); const body = make('tbody','',''); for (const frame of tour.frames) { const row = make('tr','',''); for (const value of [String(frame.ordinal),String(frame.lat),String(frame.lon)]) row.append(make('td','',value)); body.append(row); } table.append(caption,head,body); wrap.append(table);
-      panel.append(wrap,rawDetails('Complete Flyover source component and camera path',tour.raw),action('Download complete tour ↓',() => download(`atlas-tour-${record.id}.json`,tour.raw),'catalog-download-tour'));
-    } catch (error) { if (!signal.aborted) { progress.textContent = error instanceof Error ? error.message : 'The selected Flyover tour could not be loaded.'; progress.setAttribute('role','alert'); load.disabled = false; } }
+      const sourceFields = expandedRawDetails('Complete Flyover source component and camera path',tour.raw); sourceFields.dataset.testid = 'catalog-tour-source-fields';
+      panel.append(wrap,sourceFields,action('Download complete tour ↓',() => download(`atlas-tour-${record.id}.json`,tour.raw),'catalog-download-tour')); load.dataset.payloadState = 'loaded'; load.textContent = 'Complete camera sequence loaded';
+    } catch (error) { if (!signal.aborted && selected?.key === record.key) { progress.textContent = error instanceof Error ? error.message : 'The selected Flyover tour could not be loaded.'; progress.setAttribute('role','alert'); load.dataset.payloadState = 'failed'; load.textContent = 'Retry complete camera sequence'; load.disabled = false; } }
   }
 
   /** @param {CatalogRecord[]} candidates @param {Query} query @param {AbortSignal} signal @returns {Promise<Set<string>>} */
@@ -454,9 +487,9 @@ async function start(manifest,registry,pciIndex,records,mapContext) {
   canvas.addEventListener('pointerup',event => { const pending = drag; drag = null; if (!pending || pending.moved) return; const box = canvas.getBoundingClientRect(); const x = event.clientX - box.left; const y = event.clientY - box.top; const group = visibleGroups.find(item => Math.hypot(item.x - x,item.y - y) <= mapGroupRadius(item.members.length) + 3); if (group) { const fitted = fitViewport(group.members,canvas.clientWidth / canvas.clientHeight); if (fitted) view = fitted; drawLater(); if (group.members.length === 1) openRecord(group.members[0]); return; } let distance = 10; /** @type {CatalogRecord|null} */ let closest = null; for (let index = visiblePoints.length - 1; index >= 0; index -= 1) { const point = visiblePoints[index]; const candidate = Math.hypot(point.x - x,point.y - y); if (candidate < distance) { distance = candidate; closest = point.record; } } if (!closest) { const rectangle = [...visibleRectangles].reverse().find(item => x >= item.bounds.left && x <= item.bounds.right && y >= item.bounds.top && y <= item.bounds.bottom); if (rectangle) closest = rectangle.record; } if (closest) openRecord(closest); });
   canvas.addEventListener('pointercancel',() => { drag = null; });
   new ResizeObserver(() => { drawLater(); streetMap.resize(); }).observe(canvas);
-  window.addEventListener('pagehide',event => { if (!event.persisted) streetMap.dispose(); });
+  window.addEventListener('pagehide',event => { if (!event.persisted) { currentDetail?.abort(); currentSearch?.abort(); streetMap.dispose(); } });
   for (const id of ['search','reset']) button(id).disabled = false; for (const item of [queryInput,viewSelect,layerSelect]) item.disabled = false;
-  list(); focusLosAngeles(); node('status').textContent = `${filtered.length.toLocaleString('en-US')} cellular estimate records shown. All ${records.length.toLocaleString('en-US')} retained records remain available across the evidence views. Complete coverage and camera payloads load on demand.`;
+  list(); focusLosAngeles(); node('status').textContent = `${filtered.length.toLocaleString('en-US')} cellular estimate records shown. All ${records.length.toLocaleString('en-US')} retained records remain available across the evidence views. Selecting a coverage record or Flyover tour automatically opens its complete local payload.`;
 }
 
 /** @returns {Promise<void>} */

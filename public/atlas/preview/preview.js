@@ -553,17 +553,25 @@ function startExplorer(dataset, profile, mapContext, initialDisplay) {
     const detail = element('record-detail');
     detail.replaceChildren();
     detail.dataset.recordKey = record.key;
+    const codes = [...new Set([...(record.carrier ? record.carrier.split(', ') : []),...record.postings.map(posting => posting.carrier)])];
+    const names = dataset.carriers.filter(carrier => codes.includes(carrier.code));
+    const networks = codes.map(code => {
+      const carrier = dataset.carriers.find(item => item.code === code);
+      return `${carrier ? carrier.name : 'Network name unresolved'} · ${code}${carrier?.status === 'historical' ? ' (dated assignment)' : ''}`;
+    });
     const heading = make('div','detail-heading','');
     const title = make('div','','');
     title.append(make('div','eyebrow',LAYER_LABELS[record.layer]));
     const h3 = make('h3','',identityLabel(record)); h3.id = 'record-detail-title'; h3.dataset.testid = 'record-detail-title';
-    title.append(h3,make('p','',carrierLabel(record,dataset)));
+    const networkSummary = make('p','',networks.length ? networks.join('; ') : 'No cell network identity supplied'); networkSummary.dataset.testid = 'record-detail-networks';
+    title.append(h3,networkSummary);
+    if (names.length) { const link = make('a','','Carrier assignment evidence ↓'); link.href = '#record-carrier-evidence'; link.dataset.testid = 'record-carrier-evidence-link'; title.append(link); }
     heading.append(title,actionButton('Download this record ↓','secondary-button',() => downloadJson(`atlas-public-record-${record.id.replace(/[^a-z0-9_-]/gi,'-')}.json`,{record,sources:dataset.sources.filter(source => record.sourceIds.includes(source.id)),coverageSchema:record.layer === 'coverage' ? dataset.coverageSchema : null}),'download-record'));
     detail.append(heading);
     const notice = make('div','role-notice',''); notice.append(make('p','',roleExplanation(record))); detail.append(notice);
     const fields = make('dl','detail-grid','');
     const pciLabel = record.pci === null ? record.nci !== null || record.eci !== null ? 'Not supplied / unassigned' : 'No cell assignment' : record.layer === 'outliers' ? `${record.pci} · raw outlier` : record.pci;
-    fields.append(detailValue('Latitude / longitude',coordinates(record),''),detailValue('Network code',record.carrier || 'Not supplied',''),detailValue('Full NR NCI',record.nci || 'Not supplied',''),detailValue('Full LTE ECI',record.eci || (record.raw.sentinel === true ? 'Unknown-cell sentinel; no valid ECI' : 'Not supplied'),''),detailValue('TAC',record.tac || 'Not supplied',''),detailValue('Radio / channel',`${record.radio ? record.radio.toUpperCase() : record.postings.length ? 'See qualified postings' : 'Not supplied'}${record.channel !== null ? ` / ${record.channel}` : ''}`,''),detailValue('Assigned / raw PCI',pciLabel,''),detailValue('Observation time',record.observationTime || 'Unknown / not supplied',''),detailValue('Source horizontal accuracy',record.raw.hAccMetres === null || record.raw.hAccMetres === undefined ? 'Not supplied' : `${sourceValue(record.raw.hAccMetres)} m (source field)`,''),detailValue('Provider coverage range',record.raw.providerRangeMetres === null || record.raw.providerRangeMetres === undefined ? 'Not supplied' : `${sourceValue(record.raw.providerRangeMetres)} m · not horizontal accuracy`,''),detailValue('Physical-site link','Not independently verified','description-value'),detailValue('Source record key',record.key,''));
+    fields.append(detailValue('Carrier / network labels',networks.length ? networks.join('; ') : 'No cell network identity supplied','description-value'),detailValue('Network codes (record + postings)',codes.join(', ') || 'Not supplied',''),detailValue('Latitude / longitude',coordinates(record),''),detailValue('Full NR NCI',record.nci || 'Not supplied',''),detailValue('Full LTE ECI',record.eci || (record.raw.sentinel === true ? 'Unknown-cell sentinel; no valid ECI' : 'Not supplied'),''),detailValue('TAC',record.tac || 'Not supplied',''),detailValue('Radio / channel',`${record.radio ? record.radio.toUpperCase() : record.postings.length ? 'See qualified postings' : 'Not supplied'}${record.channel !== null ? ` / ${record.channel}` : ''}`,''),detailValue('Assigned / raw PCI',pciLabel,''),detailValue('Observation time',record.observationTime || 'Unknown / not supplied',''),detailValue('Source horizontal accuracy',record.raw.hAccMetres === null || record.raw.hAccMetres === undefined ? 'Not supplied' : `${sourceValue(record.raw.hAccMetres)} m (source field)`,''),detailValue('Provider coverage range',record.raw.providerRangeMetres === null || record.raw.providerRangeMetres === undefined ? 'Not supplied' : `${sourceValue(record.raw.providerRangeMetres)} m · not horizontal accuracy`,''),detailValue('Physical-site link','Not independently verified','description-value'),detailValue('Source record key',record.key,''));
     detail.append(fields);
     const interpretation = make('div','detail-section','');
     interpretation.append(make('h4','','What this coordinate means'),make('p','',record.coordinateRole));
@@ -586,10 +594,8 @@ function startExplorer(dataset, profile, mapContext, initialDisplay) {
       }
       table.append(thead,tbody); scroll.append(table); section.append(scroll); detail.append(section);
     }
-    const codes = [...new Set([...(record.carrier ? record.carrier.split(', ') : []),...record.postings.map(posting => posting.carrier)])];
-    const names = dataset.carriers.filter(carrier => codes.includes(carrier.code));
     if (names.length) {
-      const section = make('div','detail-section','');
+      const section = make('div','detail-section',''); section.id = 'record-carrier-evidence'; section.dataset.testid = 'record-carrier-evidence';
       section.append(make('h4','','Carrier labels and their evidence'),make('p','','Carrier names describe network-code assignments. Dated assignments remain dated; shared or unresolved codes are not assigned to a nearby carrier. These labels do not establish antenna ownership or a subscriber’s retail plan.'));
       const cards = make('div','source-list','');
       for (const carrier of names) {
@@ -605,12 +611,9 @@ function startExplorer(dataset, profile, mapContext, initialDisplay) {
     const cards = make('div','source-list','');
     for (const source of dataset.sources.filter(item => record.sourceIds.includes(item.id))) cards.append(sourceCard(source));
     sources.append(cards); detail.append(sources);
-    const raw = make('details','raw-details',''); raw.dataset.testid = 'raw-record';
-    raw.append(make('summary','','Show complete selected source fields'),make('p','','Source values selected for this review are preserved below, including unrounded coordinates and unresolved technical fields. Personal/access fields excluded from this derivative are described in the case study.'));
-    raw.addEventListener('toggle',() => {
-      if (!raw.open || raw.querySelector('pre')) return;
-      const code = make('pre','',JSON.stringify(record.raw,null,2)); code.dataset.testid = 'raw-record-json'; raw.append(code);
-    });
+    const raw = make('details','raw-details',''); raw.dataset.testid = 'raw-record'; raw.open = true;
+    const code = make('pre','',JSON.stringify(record.raw,null,2)); code.dataset.testid = 'raw-record-json';
+    raw.append(make('summary','','Complete selected source fields'),make('p','','Source values selected for this review are preserved below, including unrounded coordinates and unresolved technical fields. Personal/access fields excluded from this derivative are described in the case study.'),code);
     detail.append(raw);
     if (record.layer === 'coverage') {
       const schema = make('details','raw-details',''); schema.dataset.testid = 'coverage-schema';
