@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "format": "mvt-directory",
+  "tileURL": "./la/{z}/{x}/{y}.mvt",
+  "bounds": {
+    "west": -118.5,
+    "south": 33.9,
+    "east": -118.0,
+    "north": 34.3
+  },
+  "minZoom": 0,
+  "maxZoom": 15,
+  "attribution": "\u00a9 OpenStreetMap contributors \u00b7 Protomaps \u00b7 ESA WorldCover",
+  "sourceDate": "2026-03-31T04:00:00Z",
+  "sourceURL": "https://data.source.coop/protomaps/openstreetmap/v4.pmtiles",
+  "sourceVersion": "4.14.3",
+  "tileCount": 2885,
+  "tileBytes": 159988042,
+  "cartographyOnly": true
+}

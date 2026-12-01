@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "createdAt": "2026-11-26T09:43:05.042317+00:00",
+  "purpose": "Cartographic context only; separate from original location evidence. Record coordinates are unchanged.",
+  "runtimeRequests": "Local files only. No coordinates or records sent to map services during exploration.",
+  "file": "map-context.json",
+  "bytes": 4796040,
+  "sha256": "bed53975ee4966ebd96dd417f0e380ff3035926dbf92a33d98860ce90200bb0b",
+  "collections": {
+    "countries": 242,
+    "states": 51,
+    "places": 1251,
+    "streets": 7884
+  },
+  "naturalEarth": {
+    "attribution": "Made with Natural Earth.",
+    "license": "public domain",
+    "termsUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "revision": "ca96624a56bd078437bca8184e78163e5039ad19",
+    "changes": "Retained countries, US states plus District of Columbia, and populated-place geometry; selected name/code/label/rank properties. Source geometry coordinates retained without rounding.",
+    "inputs": [
+      {
+        "file": "ne_50m_admin_0_countries.geojson",
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson",
+        "bytes": 3083490,
+        "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
+      },
+      {
+        "file": "ne_50m_admin_1_states_provinces.geojson",
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_1_states_provinces.geojson",
+        "bytes": 2325694,
+        "sha256": "69a0e06e640b2d505858ae1cb63034e4677f3000b35a98e16312932b98c426b9"
+      },
+      {
+        "file": "ne_50m_populated_places_simple.geojson",
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_populated_places_simple.geojson",
+        "bytes": 850767,
+        "sha256": "8e70756b39fae9bcdc1e332bfc510c024c5edd3a13203ffd20092ee37b61d978"
+      }
+    ]
+  },
+  "openStreetMap": {
+    "attribution": "OpenStreetMap contributors",
+    "copyrightUrl": "https://www.openstreetmap.org/copyright",
+    "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "downloadReceipt": {
+      "url": "https://overpass-api.de/api/interpreter",
+      "publicArea": {
+        "lat": 34.05,
+        "lon": -118.25,
+        "radiusMetres": 5000
+      },
+      "privateRecordsSent": false,
+      "credentialsSent": false,
+      "retrievedAt": "2026-11-26T09:42:20.736384+00:00",
+      "bytes": 6223282,
+      "sha256": "a5931cccec6fe0afef24101e5d924094a74770dafaffd0ef9f52a63f1167a354",
+      "elements": 7940,
+      "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "OpenStreetMap contributors"
+    },
+    "changes": "Selected queried road classes; dropped area=yes ways; split lines to retain only contiguous runs of at least two original vertices inside the authorized public5km study circle. No interpolated boundary vertices or coordinate rounding. Selected name and highway class fields.",
+    "query": "map-context-osm-query.txt",
+    "includedWays": 7883,
+    "outsideVerticesExcluded": 1939,
+    "areaWaysExcluded": 0
+  },
+  "licenseScope": "Natural Earth data remains public domain; OpenStreetMap-derived street data and its adaptations remain under ODbL1.0. Neither license changes the source-specific notices for cellular, Wi-Fi, City records, Flyover or original evidence."
+}
