@@ -1,0 +1,238 @@
+---
+import Base from '../layouts/Base.astro';
+
+const experience = [
+  {
+    role: 'Business Development Executive',
+    employer: 'Finch Network',
+    location: 'Los Angeles, CA',
+    dates: 'Jul 2025 – Present',
+    details: [
+      'Prospect and onboard restaurants, bars, and hotels for a platform that helps venues generate revenue through digital out-of-home advertising and loyalty integrations.',
+      'Build relationships with venue operators and advertisers. Work with Sales, Product, and Customer Success to support deployments and use engagement data to refine outreach.',
+    ],
+  },
+  {
+    role: 'Consultant',
+    employer: 'PartnerOne',
+    location: 'Los Angeles, CA',
+    dates: 'Jun 2025 – Present',
+    details: [
+      'Advise on market positioning and competitive analysis for cloud-hosted and on-premises remote access platforms.',
+      'Evaluate products including RemotePC, TeamViewer, AnyDesk, Splashtop, and Citrix across architecture, security, pricing, and go-to-market strategy.',
+    ],
+  },
+  {
+    role: 'Sales Account Executive',
+    employer: 'IDrive Inc.',
+    location: 'Calabasas, CA',
+    dates: 'Jan 2021 – Jun 2025',
+    details: [
+      'Led B2B sales efforts for IDrive and RemotePC, helping customers adopt secure backup, long-term retention, and malware protection.',
+      'Designed attended and unattended remote access plans for clients ranging from small teams to enterprises, including government, law enforcement, and healthcare organizations.',
+    ],
+  },
+  {
+    role: 'Inside Sales Executive',
+    employer: 'PCM Technology',
+    location: 'El Segundo, CA',
+    dates: 'Jan 2018 – Jan 2020',
+    details: [
+      'Expanded sales pipelines through consultative outreach and relationships with technology partners. Recommended IT and antivirus products and services based on customer needs.',
+    ],
+  },
+  {
+    role: 'Student Loan Advisor',
+    employer: 'National Student Loan Forgiveness Center',
+    location: 'Los Angeles, CA',
+    dates: 'Jan 2017 – Jan 2018',
+    details: [
+      'Guided borrowers through consolidation, deferment, forbearance, and income-driven repayment options. Used repayment estimators to compare costs based on income and household size.',
+    ],
+  },
+  {
+    role: 'Cashier / Sales',
+    employer: 'Old Navy',
+    location: 'Inglewood, CA',
+    dates: 'Jan 2016 – Jan 2017',
+    details: [
+      "Handled checkout and customer inquiries, provided personalized shopping assistance, and supported sales in the men's department.",
+    ],
+  },
+  {
+    role: 'Floor Salesperson',
+    employer: 'Old Navy Flagship Store',
+    location: 'San Francisco, CA',
+    dates: 'Jan 2015 – Jan 2016',
+    details: [
+      'Helped customers in a high-volume flagship store, supported checkout and inventory, and worked with teammates to meet sales goals.',
+    ],
+  },
+];
+
+const skills = [
+  { category: 'CRM and sales', tools: 'Zoho, Salesforce, DocuSign' },
+  { category: 'Data', tools: 'Excel, Google Sheets, SQL' },
+  { category: 'Cloud and systems', tools: 'AWS, Google Cloud, SSH' },
+  { category: 'Compliance', tools: 'SOC 2, GDPR, HIPAA' },
+  { category: 'Security and audit', tools: 'Wireshark, Metasploit, Nmap' },
+  { category: 'Collaboration', tools: 'Slack, Microsoft 365, Google Workspace' },
+];
+
+const education = [
+  { institution: 'University of San Francisco', program: 'Business coursework' },
+  { institution: 'University of California, Los Angeles', program: 'Computer science coursework' },
+  { institution: 'University of California, Los Angeles', program: 'Cybersecurity Bootcamp' },
+];
+---
+
+<Base
+  title="Julian Rangel · Résumé"
+  description="Julian Rangel, a Los Angeles–based business development executive with experience in consultative sales, strategic accounts, and technology partnerships."
+>
+  <article class="resume container-x max-w-5xl py-12 sm:py-18">
+    <header class="resume-header border-b border-line pb-9">
+      <p class="eyebrow">Résumé</p>
+      <h1 class="mt-3 text-5xl leading-tight font-semibold tracking-tight text-ink sm:text-6xl">Julian Rangel</h1>
+      <p class="mt-2 text-xl font-medium text-ink-2">Business Development Executive</p>
+      <div class="resume-contact mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span class="text-sm text-ink-2">Los Angeles, CA</span>
+        <a class="text-sm font-medium text-accent underline underline-offset-4" href="mailto:julian@hideouts.io">
+          julian@hideouts.io
+        </a>
+      </div>
+      <section class="mt-7 max-w-3xl" aria-labelledby="profile">
+        <h2 id="profile" class="sr-only">
+          Profile
+        </h2>
+        <p class="text-base leading-relaxed text-pretty text-ink-2 sm:text-lg">
+          I grow revenue through consultative selling, strategic account management, and long-term client partnerships.
+          My work spans hospitality advertising, enterprise remote access, and secure data backup. I use market and
+          sales data to develop pipelines, negotiate contracts, and mentor sales teams.
+        </p>
+      </section>
+    </header>
+
+    <div class="resume-layout mt-9 grid gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <section aria-labelledby="experience">
+        <h2 id="experience" class="text-2xl font-semibold text-ink">
+          Professional experience
+        </h2>
+        <ol class="resume-roles mt-4 divide-y divide-line">
+          {experience.map(({ role, employer, location, dates, details }) => (
+            <li class="py-5 first:pt-0">
+              <h3 class="text-lg leading-snug font-semibold text-ink">{role}</h3>
+              <p class="mt-1 font-medium text-ink-2">{employer}</p>
+              <p class="mt-1 text-sm text-ink-3">
+                {dates} <span aria-hidden="true">·</span> {location}
+              </p>
+              <ul class="mt-3 list-disc space-y-1.5 ps-5 leading-relaxed text-ink-2">
+                {details.map((detail) => (
+                  <li>{detail}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="resume-secondary space-y-9">
+        <section aria-labelledby="skills">
+          <h2 id="skills" class="text-2xl font-semibold text-ink">
+            Technical proficiencies
+          </h2>
+          <dl class="mt-4 space-y-4">
+            {skills.map(({ category, tools }) => (
+              <div>
+                <dt class="font-semibold text-ink">{category}</dt>
+                <dd class="mt-0.5 text-sm leading-relaxed text-ink-2">{tools}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section aria-labelledby="education" class="border-t border-line pt-7">
+          <h2 id="education" class="text-2xl font-semibold text-ink">
+            Education and training
+          </h2>
+          <dl class="mt-4 space-y-4">
+            {education.map(({ institution, program }) => (
+              <div>
+                <dt class="font-semibold text-ink">{program}</dt>
+                <dd class="mt-0.5 text-sm leading-relaxed text-ink-2">{institution}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  @media print {
+    :global(body > header),
+    :global(body > footer),
+    :global(body > a[href='#main']) {
+      display: none;
+    }
+
+    :global(body) {
+      display: block;
+      min-height: 0;
+      background: white;
+    }
+
+    .resume {
+      --text: #151515;
+      --text-2: #262626;
+      --text-3: #414141;
+      --accent: #151515;
+      --border: #ccc;
+      max-width: none;
+      padding: 0;
+      color: var(--text);
+      font-size: 10pt;
+    }
+
+    .resume-header {
+      padding-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 28pt;
+    }
+
+    h2 {
+      font-size: 14pt;
+    }
+
+    h3 {
+      font-size: 11pt;
+    }
+
+    .resume-layout {
+      display: block;
+      margin-top: 1rem;
+    }
+
+    .resume-roles > li {
+      break-inside: avoid;
+      padding-block: 0.55rem;
+    }
+
+    .resume-secondary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+      break-inside: avoid;
+    }
+
+    .resume-secondary > section {
+      margin: 0;
+      border: 0;
+      padding: 0;
+    }
+  }
+</style>
