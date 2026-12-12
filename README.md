@@ -11,6 +11,22 @@ It's a static [Astro](https://astro.build) site. Public-source project pages use
 - **Strict Content Security Policy on the main site pages.** Scripts and styles are allowed by hash only, with no `unsafe-inline`. The separate Decision Continuity app does not inherit the Astro page policy.
 - **Local Evidence Atlas is a separate research explorer.** Its static application and retained research records live in `public/atlas/`, with their own local-only runtime policy. The [source and data notices](public/atlas/DATA-NOTICES.md) and [scoped license](public/atlas/LICENSE.txt) distinguish original code from third-party data; the website's code license does not grant rights in that mixed-source collection.
 
+## Contents
+
+- [Visual tour](#visual-tour)
+- [Local development](#local-development)
+- [The allowlist](#the-allowlist)
+- [Curated capabilities and promotional media](#curated-capabilities-and-promotional-media)
+- [Deployment](#deployment)
+
+## Visual tour
+
+The [app catalog](https://hideouts.io/apps/) groups tools by their actual purpose. Curated project pages keep source availability, preview status and capability descriptions together. Real screenshots appear separately from promotional illustrations and open at full size through ordinary links, with an optional keyboard-accessible lightbox.
+
+![Hideouts project page with real screenshots, capture captions and capability cards.](public/screenshots/hideouts-site/project-gallery.webp)
+
+Actual browser capture of the local website candidate, 2026-12-12; this is not evidence of a production deployment. The screenshots inside it show Decision Continuity's synthetic guided example. Their displayed example dates belong to fictional evidence records. New captures remain subject to independent media and production review.
+
 ## Local development
 
 Requires Node 24 or later (see [`.nvmrc`](.nvmrc); `nvm use` picks it up).
@@ -113,6 +129,8 @@ The fields you write by hand (name, tagline, summary, highlights, traits, catego
 Static pages at `/projects/<slug>/` show capabilities and current stage. `/apps/` includes curated apps alongside the GitHub-backed tools; `/websites/` lists website projects. The homepage also lists experiments. Pagefind labels these results by their actual project kind. Native links and HTML work without JavaScript; no new island is needed.
 
 Artwork under `public/branding/<slug>/` has desktop, tablet, mobile, project-card and share variants with explicit dimensions. Keep the visible **Promotional illustration** label. Original product artwork does not establish runtime behavior or distribution readiness. Every new binary requires its exact path and SHA-256 review in the existing private production policy before publication.
+
+Real product captures live under `public/screenshots/<slug>/`. [`src/data/screenshots.ts`](src/data/screenshots.ts) records their titles, accessible descriptions, capture dates, edition and fixture boundaries; [`ProjectScreenshots.astro`](src/components/ProjectScreenshots.astro) renders the gallery without an island or a new dependency. Thumbnail links work without JavaScript. Source revisions, capture assertions and private review evidence stay outside the public repository. Do not replace an unavailable real capture with a generated image or infer a released app version from a screenshot.
 
 Current-source capability overviews can be newer than the pinned README and downloadable package. Affected pages identify the reviewed source revision and label the retained README snapshot. Refreshing the actual README body, releases or screenshots remains a separate reviewed snapshot operation.
 

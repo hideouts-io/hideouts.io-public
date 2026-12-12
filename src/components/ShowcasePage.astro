@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import ProjectScreenshots from './ProjectScreenshots.astro';
+import { PROJECT_SCREENSHOTS } from '../data/screenshots';
 import { showcaseHref, showcaseSourceLabel, type ShowcaseKind, type ShowcaseProject } from '../data/showcase';
 import { breadcrumbs, organization, siteUrl } from '../lib/seo';
 
@@ -16,6 +18,7 @@ const labels: Readonly<Record<ShowcaseKind, string>> = {
 const pageUrl = siteUrl(showcaseHref(project));
 const sourceUrl = project.source.availability === 'public' ? project.source.sourceUrl : null;
 const sourceLabel = showcaseSourceLabel(project);
+const screenshots = PROJECT_SCREENSHOTS[project.slug] ?? [];
 const entity = {
   '@type': project.kind === 'app' ? 'SoftwareApplication' : project.kind === 'website' ? 'WebSite' : 'CreativeWork',
   '@id': `${pageUrl}#project`,
@@ -106,6 +109,8 @@ const jsonLd = {
         <figcaption class="mt-3 text-sm text-ink-3">{project.artwork.label}</figcaption>
       </figure>
     )}
+
+    <ProjectScreenshots name={project.name} screenshots={screenshots} />
 
     <section class="container-x pt-12" aria-labelledby="project-capabilities">
       <h2 id="project-capabilities" class="text-2xl font-semibold tracking-tight text-ink">
