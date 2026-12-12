@@ -5,7 +5,9 @@ import PageHeader from '../components/PageHeader.astro';
 import AnchorHeading from '../components/AnchorHeading.astro';
 import Icon from '../components/Icon.astro';
 import { appEntries, researchEntries } from '../lib/content';
-const apps = appEntries().length;
+import { showcaseApps, showcaseWebsites } from '../data/showcase';
+const apps = appEntries().length + showcaseApps().length;
+const websites = showcaseWebsites().length;
 const research = researchEntries().length;
 const jsonLd = pageGraph(
   webPage({
@@ -13,7 +15,7 @@ const jsonLd = pageGraph(
     name: 'About hideouts',
     path: '/about/',
     description:
-      'hideouts is an independent lab building open-source macOS and iOS privacy and security tools and publishing evidence-first research.',
+      'hideouts builds independent apps and focused websites, and publishes evidence-first technical research.',
     extra: {
       about: { '@id': siteUrl('/#organization') },
       mainEntity: { '@id': siteUrl('/#organization') },
@@ -26,21 +28,21 @@ const jsonLd = pageGraph(
 <Base
   jsonLd={jsonLd}
   title="About"
-  description="hideouts is an independent lab building open-source macOS and iOS privacy and security tools and publishing evidence-first research."
+  description="hideouts builds independent apps and focused websites, and publishes evidence-first technical research."
 >
   <PageHeader
     eyebrow="About"
-    title="An independent lab for Apple privacy and security"
-    lead={`hideouts builds open-source tools for looking inside macOS and iOS, and publishes the research that comes out of using them: ${apps} apps and ${research} investigations so far.`}
+    title="Independent work, made useful"
+    lead={`hideouts brings together ${apps} apps, ${websites} websites and ${research} research projects, from everyday utilities to technical investigations. Project pages explain capabilities, development status and source availability.`}
   />
   <div class="container-x pt-12">
     <div class="prose-readme max-w-[46rem]">
       <AnchorHeading id="method">Method</AnchorHeading>
-      <p>Everything here follows the same rules, in the software and in the write-ups:</p>
+      <p>Across the portfolio, the aim is useful software with clear boundaries:</p>
       <ul>
         <li>
-          <strong>Observe before changing.</strong> Tools default to read-only. Anything that changes a Mac or a device
-          is a separate, labeled, confirmed action.
+          <strong>Observe before changing.</strong> Inspection tools distinguish observations from actions that change a
+          device. Products describe their own controls and data needs.
         </li>
         <li>
           <strong>Separate observation from interpretation.</strong> Reports distinguish what an artifact directly shows
@@ -51,7 +53,8 @@ const jsonLd = pageGraph(
           artifacts are published next to the analysis whenever that’s safe.
         </li>
         <li>
-          <strong>Stay local.</strong> No accounts, telemetry, or cloud uploads. Your data stays on your machine.
+          <strong>Explain data needs.</strong> Local apps, connected tools and websites have different requirements.
+          This website uses no analytics or trackers; each project describes its own scope.
         </li>
         <li>
           <strong>Be honest about limits.</strong> Every project documents its scope and the protections it does not
@@ -79,9 +82,10 @@ const jsonLd = pageGraph(
 
       <AnchorHeading id="contribute">Contribute</AnchorHeading>
       <p>
-        The listed macOS and iOS projects are open source. Issues, reproducible bug reports, and focused pull requests
-        are welcome; the <a href="/contribute/">contribution guide</a> lists where to go for each project. For security
-        problems, please follow the <a href="/security/">disclosure process</a> instead of opening a public issue.
+        Public-source projects welcome issues, reproducible bug reports and focused pull requests. Other products share
+        capabilities and promotional media while keeping their implementation private; the{' '}
+        <a href="/contribute/">contribution guide</a> lists where to go for each project. For security problems, please
+        follow the <a href="/security/">disclosure process</a> instead of opening a public issue.
       </p>
     </div>
     <div class="mt-12 flex flex-wrap gap-3">

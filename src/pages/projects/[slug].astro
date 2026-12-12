@@ -1,0 +1,16 @@
+---
+import ShowcasePage from '../../components/ShowcasePage.astro';
+import { SHOWCASE_PROJECTS, type ShowcaseProject } from '../../data/showcase';
+
+export function getStaticPaths() {
+  return SHOWCASE_PROJECTS.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+  project: ShowcaseProject;
+}
+
+const { project } = Astro.props;
+---
+
+<ShowcasePage project={project} />

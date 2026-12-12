@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 
 const nav = [
   { href: '/apps/', label: 'Apps' },
+  { href: '/websites/', label: 'Websites' },
   { href: '/research/', label: 'Research' },
   { href: '/contribute/', label: 'Contribute' },
   { href: '/about/', label: 'About' },
@@ -18,7 +19,7 @@ const isActive = (href: string) => path.startsWith(href);
       <Logo class="header-logo" />
     </a>
 
-    <nav aria-label="Primary" class="hidden md:block">
+    <nav aria-label="Primary" class="hidden lg:block">
       <ul class="flex items-center gap-1 text-[0.9375rem]">
         {nav.map((n) => (
           <li>
@@ -74,7 +75,7 @@ const isActive = (href: string) => path.startsWith(href);
         <Icon name="moon" size={18} class="theme-icon-moon" />
       </button>
 
-      <details class="relative md:hidden">
+      <details class="relative lg:hidden">
         <summary
           class="grid size-9 cursor-pointer list-none place-items-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink [&::-webkit-details-marker]:hidden"
           aria-label="Menu"
@@ -99,7 +100,7 @@ const isActive = (href: string) => path.startsWith(href);
     <input
       type="search"
       data-search-input
-      placeholder="Search apps and research…"
+      placeholder="Search apps, websites and research…"
       autocomplete="off"
       spellcheck="false"
       aria-label="Search"
@@ -111,7 +112,7 @@ const isActive = (href: string) => path.startsWith(href);
   </form>
   <div class="max-h-[60dvh] overflow-y-auto p-2">
     <p data-search-status aria-live="polite" class="px-3 py-6 text-center text-sm text-ink-3">
-      Type to search every app and research write-up.
+      Type to search apps, websites, experiments and research.
     </p>
     <ul id="search-results" data-search-results aria-label="Search results" class="space-y-1"></ul>
   </div>

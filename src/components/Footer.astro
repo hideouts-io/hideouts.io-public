@@ -14,9 +14,7 @@ const builtOn = new Date(build.time).toLocaleDateString('en-US', {
   <div class="container-x grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
     <div class="max-w-xs">
       <Logo class="footer-logo" />
-      <p class="mt-4 text-sm leading-6 text-ink-2">
-        Open-source tools and evidence-first research for macOS and iOS privacy and security.
-      </p>
+      <p class="mt-4 text-sm leading-6 text-ink-2">Independent apps, focused websites and evidence-first research.</p>
       <p class="mt-4 inline-flex items-center gap-2 text-xs text-ink-3">
         <span class="size-1.5 rounded-full bg-accent"></span>
         This site uses no cookies, analytics, or trackers.
@@ -28,6 +26,11 @@ const builtOn = new Date(build.time).toLocaleDateString('en-US', {
         <li>
           <a class="hover:text-ink" href="/apps/">
             Apps
+          </a>
+        </li>
+        <li>
+          <a class="hover:text-ink" href="/websites/">
+            Websites
           </a>
         </li>
         <li>
@@ -100,7 +103,7 @@ const builtOn = new Date(build.time).toLocaleDateString('en-US', {
   </div>
   <div class="container-x flex flex-col gap-2 border-t border-line py-6 text-xs text-ink-3 sm:flex-row sm:justify-between">
     <p>
-      © {year} hideouts.io. Listed macOS and iOS projects have their own licenses.
+      © {year} hideouts.io. Source availability and licenses vary by project.
       <span class="block sm:mt-1">
         Built{' '}
         {build.commitUrl && (
