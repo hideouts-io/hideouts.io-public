@@ -2,10 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import AppCard from '../../components/AppCard.astro';
+import ShowcaseCard from '../../components/ShowcaseCard.astro';
+import { showcaseApps, showcaseHref } from '../../data/showcase';
 import { appEntries, appsByCategory } from '../../lib/content';
 import { breadcrumbs, organization, siteUrl } from '../../lib/seo';
 
 const apps = appEntries();
+const curatedApps = showcaseApps();
+const listedApps = [...apps, ...curatedApps.map((project) => ({ name: project.name, href: showcaseHref(project) }))];
 const groups = appsByCategory();
 const iosCount = apps.filter((a) => a.platforms.includes('iOS')).length;
 
@@ -19,7 +23,7 @@ const jsonLd = {
       url: siteUrl('/apps/'),
       mainEntity: {
         '@type': 'ItemList',
-        itemListElement: apps.map((a, i) => ({
+        itemListElement: listedApps.map((a, i) => ({
           '@type': 'ListItem',
           position: i + 1,
           url: siteUrl(a.href),
@@ -34,15 +38,22 @@ const jsonLd = {
 
 <Base
   title="Apps"
-  description="Open-source macOS and iOS apps for security posture, code-signing inspection, iPhone diagnostics and forensics, packet capture, and storage troubleshooting."
+  description="Apps and utilities for Mac and iPhone: open-source inspection tools, practical workspaces, and products in development."
   jsonLd={jsonLd}
 >
   <PageHeader
     eyebrow="Applications"
-    title="Tools for your Mac and iPhone"
-    lead="Native, open-source utilities for inspecting, diagnosing, and protecting Apple devices. Each one documents what it does, what it doesn’t, and which protections it never bypasses."
+    title="Apps for everyday work and deeper inspection"
+    lead="Explore open-source utilities alongside focused products in development. Each project explains its purpose, platform and current stage."
   />
-  <section class="container-x pt-10" aria-label="All apps">
+  <section class="container-x pt-10" aria-labelledby="open-source-apps">
+    <h2 id="open-source-apps" class="text-2xl font-semibold tracking-tight text-ink">
+      Open-source tools
+    </h2>
+    <p class="mt-3 mb-6 max-w-3xl text-base leading-8 text-ink-2">
+      Utilities for inspection, diagnostics and everyday Mac work. Descriptions reflect reviewed public source;
+      downloadable versions may differ. Check each app's source and release details.
+    </p>
     <!-- Filters only show when JavaScript runs (html.js); without it, every app is listed. -->
     <div data-filter-group="app-grid" class="flex flex-col gap-3">
       <div class="flex flex-wrap items-center gap-3">
@@ -91,7 +102,7 @@ const jsonLd = {
     <ul id="app-grid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {apps.map((e) => (
         <li>
-          <AppCard entry={e} headingLevel="h2" />
+          <AppCard entry={e} headingLevel="h3" />
         </li>
       ))}
     </ul>
@@ -101,5 +112,21 @@ const jsonLd = {
         Show all apps
       </button>
     </p>
+  </section>
+  <section class="container-x pt-16" aria-labelledby="curated-apps">
+    <p class="eyebrow">More applications</p>
+    <h2 id="curated-apps" class="mt-3 text-3xl font-semibold tracking-tight text-ink">
+      In development and preview
+    </h2>
+    <p class="mt-4 max-w-3xl text-base leading-8 text-ink-2">
+      Parking, capability review, local observation and backup workflows, each with a clear development stage.
+    </p>
+    <ul class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {curatedApps.map((project) => (
+        <li>
+          <ShowcaseCard project={project} headingLevel="h3" />
+        </li>
+      ))}
+    </ul>
   </section>
 </Base>

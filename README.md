@@ -1,10 +1,11 @@
 # hideouts.io
 
-Source for [hideouts.io](https://hideouts.io), the home of the open-source macOS and iOS privacy and security apps and research published at [github.com/hideouts-io](https://github.com/hideouts-io).
+Source for [hideouts.io](https://hideouts.io): independent apps, focused websites and evidence-first research. **Make the complicated useful.**
 
-It's a static [Astro](https://astro.build) site. Project pages use reviewed snapshots of each repository's README. A README change reaches the site through a separate reviewed content update.
+It's a static [Astro](https://astro.build) site. Public-source project pages use reviewed README snapshots. A separate curated catalog describes closed-source products, unpublished prototypes and selected public-source products without fetching private READMEs. Source availability and development stage are explicit.
 
-- **Only allowlisted software repositories feed the catalog pages.**
+- **Only allowlisted public repositories feed the GitHub-backed catalog.** Curated capability pages use reviewed public marketing fields instead of repository ingestion.
+- **Apps, websites and experiments have distinct listings.** ParkHaven, Capability Atlas, FinSwimLA, Priority Board and Decision Continuity share capabilities while keeping application source private. New artwork is presented as promotional illustration rather than a screenshot or runtime demonstration.
 - **Dark by default.** The site ignores the device's light/dark setting and always opens dark; the header toggle switches to light and remembers that choice in the browser only.
 - **No tracking and no third-party website requests.** No analytics, no cookies, no external fonts or images. README images are included in the reviewed site snapshot. The separate Decision Continuity app stores sessions in the browser and supports local JSON export and import without uploading files.
 - **Strict Content Security Policy on the main site pages.** Scripts and styles are allowed by hash only, with no `unsafe-inline`. The separate Decision Continuity app does not inherit the Astro page policy.
@@ -17,14 +18,14 @@ Requires Node 24 or later (see [`.nvmrc`](.nvmrc); `nvm use` picks it up).
 ```sh
 npm ci
 npm run build                          # verify the pinned snapshot, then build dist/ and search
-npm run verify                         # allowlist + internal link checks
+npm run verify                         # publication boundaries, allowlist, links and search checks
 npm run preview                        # serve dist/ at http://localhost:4321
 ```
 
 Run everything CI runs (except the external link check) with:
 
 ```sh
-npm test    # lint, format check, type check, build, allowlist + link checks
+npm test    # lint, formatting, types, build, publication boundaries, links and search
 ```
 
 `npm run dev` also works for editing layouts, but the production build is the only way to test search and the Content Security Policy.
@@ -34,7 +35,7 @@ npm test    # lint, format check, type check, build, allowlist + link checks
 | `npm run content:fetch`           | Downloads README, metadata, latest release, contribution files, and README images for each allowlisted repo into `.cache/github/`.                                                                                      |
 | `npm run content:render`          | Renders READMEs to HTML (GitHub alerts, diagrams, syntax highlighting), makes responsive WebP images (640/1200/2000px), and generates share images. Output goes to `src/generated/`, `public/media/`, and `public/og/`. |
 | `npm run build`                   | `astro build`, verify and apply the reviewed site snapshot, then build the Pagefind search index.                                                                                                                       |
-| `npm run verify`                  | `check:allowlist` + `check:links`.                                                                                                                                                                                      |
+| `npm run verify`                  | Curated publication boundaries, `check:allowlist`, `check:links` and search result labels from built pages.                                                                                                             |
 | `npm run check:allowlist`         | Fails if anything outside the allowlist appears in `dist/`.                                                                                                                                                             |
 | `npm run check:links`             | Fails if any internal link, image, or `#anchor` in `dist/` doesn't resolve.                                                                                                                                             |
 | `npm run lint`                    | ESLint for TypeScript and Astro, including accessibility rules (`eslint-plugin-jsx-a11y-x`).                                                                                                                            |
@@ -63,10 +64,12 @@ A repository's **homepage** setting is linked ("Project site") only if it curren
 
 ## The allowlist
 
-[`src/data/projects.ts`](src/data/projects.ts) is the only place repositories are defined. Anything not listed there is never fetched or rendered, including repositories created later. `check:allowlist` enforces this on every build. It fails on:
+[`src/data/projects.ts`](src/data/projects.ts) defines the public repository ingestion allowlist. Other repositories are never fetched or rendered, including repositories created later. Curated public-source links in `src/data/showcase.ts` do not grant ingestion access. `check:allowlist` enforces repository-reference boundaries on every build. It fails on:
 
-- any `hideouts-io/<repo>` reference to a repo that isn't listed, and
-- the name of any private repository in the account, or of anything on the fixed never-publish list in [`scripts/check-allowlist.ts`](scripts/check-allowlist.ts).
+- any `hideouts-io/<repo>` reference without an explicit public-repository allowance, and
+- the name of any private repository without a narrowly approved public marketing-name allowance, or anything on the fixed never-publish list in [`scripts/check-allowlist.ts`](scripts/check-allowlist.ts).
+
+Marketing-name approval never permits a private repository URL, private README ingestion or a source-visibility change. The independent private artifact policy remains required for production publication.
 
 It only warns when a README mentions another public repository that isn't listed yet. The renderer turns links to such repositories into plain text, so a README can mention a new project without stopping the deploy.
 
@@ -99,9 +102,19 @@ It only warns when a README mentions another public repository that isn't listed
 
 The fields you write by hand (name, tagline, summary, highlights, traits, categories) are the curated layer. Everything else comes from GitHub: description, license, stars, latest release and checksums, last commit date, README, screenshots, logo, and whether the repo has Issues, Discussions, a contributing guide, and private vulnerability reporting.
 
-**Status is never hand-written.** It's derived from releases: no release → "Source only", `v0.x` → "Pre-1.0", `v1.0`+ → "Released", archived repo → "Archived". Maturity notes that a README states explicitly (for example "Early-stage") go in `traits`.
+**GitHub-backed status is never hand-written.** It's derived from releases: no release → "Source only", `v0.x` → "Pre-1.0", `v1.0`+ → "Released", archived repo → "Archived". Maturity notes that a README states explicitly (for example "Early-stage") go in `traits`.
 
 **Categories** (`CATEGORIES` in `projects.ts`) drive the filters on `/apps/`, the category links on the home page, and "Related apps". Only add a category that at least one repository actually fits.
+
+### Curated capabilities and promotional media
+
+[`src/data/showcase.ts`](src/data/showcase.ts) is the canonical curated product catalog. Each entry contains a name, slug, kind (`app`, `website` or `experiment`), summary, capabilities, platforms, current stage and source availability. Closed-source and unpublished entries cannot contain a source URL. Only the independently reviewed public-source branch can link a product repository. Public review links are separate from source links; a review website is not evidence of working checkout, payments or public app distribution.
+
+Static pages at `/projects/<slug>/` show capabilities and current stage. `/apps/` includes curated apps alongside the GitHub-backed tools; `/websites/` lists website projects. The homepage also lists experiments. Pagefind labels these results by their actual project kind. Native links and HTML work without JavaScript; no new island is needed.
+
+Artwork under `public/branding/<slug>/` has desktop, tablet, mobile, project-card and share variants with explicit dimensions. Keep the visible **Promotional illustration** label. Original product artwork does not establish runtime behavior or distribution readiness. Every new binary requires its exact path and SHA-256 review in the existing private production policy before publication.
+
+Current-source capability overviews can be newer than the pinned README and downloadable package. Affected pages identify the reviewed source revision and label the retained README snapshot. Refreshing the actual README body, releases or screenshots remains a separate reviewed snapshot operation.
 
 ### Hide part of a README: `stripSections`
 
@@ -206,18 +219,20 @@ scripts/
   workflows/deploy.yml checks, build, and GitHub Pages deploy
   dependabot.yml       weekly npm and Actions updates
 src/
-  data/projects.ts     the allowlist and curated copy
+  data/projects.ts     public repository allowlist and GitHub-backed copy
+  data/showcase.ts     curated capabilities, stage, source availability and artwork
   lib/content.ts       typed loader for generated content
   layouts/Base.astro   <head>, SEO, theme, header/footer
   components/          cards, icons, README body with table of contents
   lib/seo.ts           canonical URLs and schema.org helpers
-  pages/               home, apps, research, topics, verify, colophon, contribute, about, security, privacy, RSS, 404
+  pages/               home, apps, projects, websites, research, topics and trust pages
   scripts/site.ts      theme toggle, copy buttons, table of contents, filters, lightbox, search
   styles/global.css    design tokens (dark and light), README styles
 public/                favicon, CNAME, robots.txt, security.txt, _headers, og.png
+  branding/            local project illustrations and approved brand assets
   decision-continuity/  separately built browser app served at /decision-continuity/
 ```
 
 ## License
 
-The main Astro site's source code is released under the [MIT License](LICENSE). The Decision Continuity browser bundle is built from a separate source project; this README does not state a license for it. Listed project content belongs to each project and is published under that project's own license. Apple, macOS, and iOS are trademarks of Apple Inc.; hideouts is not affiliated with Apple.
+The main Astro site's source code is released under the [MIT License](LICENSE). The Decision Continuity browser bundle is built from a separate source project; this README does not state a license for it. Listed project content belongs to each project and is published under that project's own license. Capability descriptions and promotional media do not release or license the underlying closed-source application code. Apple, macOS, and iOS are trademarks of Apple Inc.; hideouts is not affiliated with Apple.

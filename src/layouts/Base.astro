@@ -20,17 +20,17 @@ interface Props {
 const SITE = 'hideouts.io';
 const {
   title,
-  description = 'Open-source tools and evidence-first research for macOS and iOS privacy and security.',
-  image = '/og.png',
+  description = 'Independent apps, focused websites and evidence-first research. Clear capabilities, project status and source availability.',
+  image = '/branding/hideouts/portfolio-share.png',
   imageDimensions,
-  imageAlt = 'hideouts.io: See what your Mac and iPhone are really doing. Open-source macOS and iOS privacy and security tools.',
+  imageAlt = 'hideouts.io: Make the complicated useful. Independent apps, websites and research.',
   favicon,
   manifest,
   applicationTitle,
   type = 'website',
   jsonLd,
 } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · macOS & iOS privacy and security`;
+const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · Apps, websites & research`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 ---
