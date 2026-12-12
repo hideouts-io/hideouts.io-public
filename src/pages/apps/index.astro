@@ -12,6 +12,8 @@ const curatedApps = showcaseApps();
 const listedApps = [...apps, ...curatedApps.map((project) => ({ name: project.name, href: showcaseHref(project) }))];
 const groups = appsByCategory();
 const iosCount = apps.filter((a) => a.platforms.includes('iOS')).length;
+const curatedAppImageSizes =
+  '(min-width: 76rem) calc((76rem - 5.5rem) / 3 - 2px), (min-width: 64rem) calc((100vw - 5.5rem) / 3 - 2px), (min-width: 40rem) calc((100vw - 4.25rem) / 2 - 2px), (min-width: 640px) calc(100vw - 3rem - 2px), calc(100vw - 2rem - 2px)';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -124,7 +126,7 @@ const jsonLd = {
     <ul class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {curatedApps.map((project) => (
         <li>
-          <ShowcaseCard project={project} headingLevel="h3" />
+          <ShowcaseCard project={project} headingLevel="h3" sizes={curatedAppImageSizes} />
         </li>
       ))}
     </ul>

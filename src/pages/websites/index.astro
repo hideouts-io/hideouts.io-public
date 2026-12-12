@@ -6,6 +6,8 @@ import { showcaseHref, showcaseWebsites } from '../../data/showcase';
 import { breadcrumbs, organization, siteUrl } from '../../lib/seo';
 
 const websites = showcaseWebsites();
+const websiteImageSizes =
+  '(min-width: 76rem) calc((76rem - 4.25rem) / 2 - 2px), (min-width: 48rem) calc((100vw - 4.25rem) / 2 - 2px), (min-width: 640px) calc(100vw - 3rem - 2px), calc(100vw - 2rem - 2px)';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -43,7 +45,7 @@ const jsonLd = {
     <ul class="grid gap-5 md:grid-cols-2">
       {websites.map((project) => (
         <li>
-          <ShowcaseCard project={project} headingLevel="h2" />
+          <ShowcaseCard project={project} headingLevel="h2" sizes={websiteImageSizes} />
         </li>
       ))}
     </ul>

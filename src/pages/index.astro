@@ -20,6 +20,12 @@ const flagshipLogo = displayLogo(flagship);
 const hero = flagship.gh.gallery[0];
 const categories = appsByCategory();
 const releases = recentReleases(5);
+const curatedAppImageSizes =
+  '(min-width: 76rem) calc((76rem - 5rem) / 3 - 2px), (min-width: 64rem) calc((100vw - 5rem) / 3 - 2px), (min-width: 40rem) calc((100vw - 4rem) / 2 - 2px), (min-width: 640px) calc(100vw - 3rem - 2px), calc(100vw - 2rem - 2px)';
+const websiteImageSizes =
+  '(min-width: 76rem) calc((76rem - 4rem) / 2 - 2px), (min-width: 48rem) calc((100vw - 4rem) / 2 - 2px), (min-width: 640px) calc(100vw - 3rem - 2px), calc(100vw - 2rem - 2px)';
+const experimentImageSizes =
+  '(min-width: 76rem) calc((76rem - 5rem) / 3 - 2px), (min-width: 48rem) calc((100vw - 5rem) / 3 - 2px), (min-width: 640px) calc(100vw - 3rem - 2px), calc(100vw - 2rem - 2px)';
 
 const principles = [
   {
@@ -137,7 +143,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
     <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {curatedApps.map((project) => (
         <li>
-          <ShowcaseCard project={project} headingLevel="h3" />
+          <ShowcaseCard project={project} headingLevel="h3" sizes={curatedAppImageSizes} />
         </li>
       ))}
     </ul>
@@ -157,7 +163,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
     <ul class="mt-8 grid gap-4 md:grid-cols-2">
       {websites.map((project) => (
         <li>
-          <ShowcaseCard project={project} headingLevel="h3" />
+          <ShowcaseCard project={project} headingLevel="h3" sizes={websiteImageSizes} />
         </li>
       ))}
     </ul>
@@ -318,7 +324,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
     <ul class="mt-8 grid gap-4 md:grid-cols-3">
       {experiments.map((project) => (
         <li>
-          <ShowcaseCard project={project} headingLevel="h3" />
+          <ShowcaseCard project={project} headingLevel="h3" sizes={experimentImageSizes} />
         </li>
       ))}
     </ul>
