@@ -1,0 +1,62 @@
+---
+import type { ProjectScreenshot } from '../data/screenshots';
+
+interface Props {
+  name: string;
+  screenshots: readonly ProjectScreenshot[];
+}
+
+const { name, screenshots } = Astro.props;
+---
+
+{screenshots.length > 0 && (
+  <section class="container-x pt-12" aria-labelledby="project-screenshots">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 id="project-screenshots" class="text-2xl font-semibold tracking-tight text-ink">
+        Inside {name}
+      </h2>
+      <p class="text-sm text-ink-3">Select a screenshot to view full size.</p>
+    </div>
+    <ul class="mt-6 grid items-start gap-6 sm:grid-cols-2">
+      {screenshots.map((screenshot) => (
+        <li>
+          <figure>
+            <a
+              href={screenshot.src}
+              data-lightbox
+              data-caption={`${screenshot.alt} ${screenshot.context}`}
+              class="card block overflow-hidden rounded-xl hover:border-line-strong"
+            >
+              <img
+                src={screenshot.thumbnail}
+                alt={screenshot.alt}
+                width={screenshot.width}
+                height={screenshot.height}
+                loading="lazy"
+                decoding="async"
+                class="aspect-[16/10] w-full bg-surface-2 object-contain"
+              />
+            </a>
+            <figcaption class="mt-3 text-sm leading-6 text-ink-2">
+              <p class="font-medium text-ink">{screenshot.title}</p>
+              <p>{screenshot.context}</p>
+              <p class="mt-1 text-xs text-ink-3">
+                {screenshot.edition} ·{' '}
+                {screenshot.capturedAt ? (
+                  <Fragment>
+                    Captured <time datetime={screenshot.capturedAt}>{screenshot.capturedAt}</time>
+                  </Fragment>
+                ) : (
+                  <Fragment>
+                    Capture date unrecorded · Reviewed{' '}
+                    <time datetime={screenshot.reviewedAt}>{screenshot.reviewedAt}</time>
+                  </Fragment>
+                )}
+              </p>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

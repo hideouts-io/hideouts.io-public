@@ -7,6 +7,8 @@ import Platforms from '../../components/Platforms.astro';
 import ReadmeBody from '../../components/ReadmeBody.astro';
 import ThemedArtwork from '../../components/ThemedArtwork.astro';
 import SandboxLensFeatures from '../../components/SandboxLensFeatures.astro';
+import ProjectScreenshots from '../../components/ProjectScreenshots.astro';
+import { PROJECT_SCREENSHOTS } from '../../data/screenshots';
 import { linkedTopics, topicHref } from '../../lib/topics';
 import {
   appEntries,
@@ -28,6 +30,7 @@ const { entry: e } = Astro.props as { entry: Entry };
 const gh = e.gh;
 const logo = displayLogo(e);
 const gallery = e.siteScreenshots ?? gh.gallery;
+const projectScreenshots = PROJECT_SCREENSHOTS[e.slug] ?? [];
 const rel = gh.release;
 const status = releaseStatus(gh);
 const primaryAsset = rel?.assets.find((a) => /\.(zip|dmg|pkg)$/i.test(a.name));
@@ -423,6 +426,7 @@ const jsonLd = {
   </section>
 
   <!-- Screenshots -->
+  <ProjectScreenshots name={e.name} screenshots={projectScreenshots} />
   {e.slug === 'sandbox-lens' && <SandboxLensFeatures />}
 
   {gallery.length > 0 && (
