@@ -9,6 +9,9 @@
 /** @typedef {import('./preview-types.js').JsonValue} JsonValue */
 /** @typedef {'lte'|'nr'|'independentLte'|'independentNr'|'coverage'|'outliers'|'wifi'|'smallCells'|'registeredSites'|'documentedPlans'} Layer */
 /** @typedef {'lte'|'nr'} Radio */
+/** @typedef {'cellular'|'network'|'coverage'|'infrastructure'|'wifi'|'diagnostics'|'documentation'|'all'} View */
+/** @typedef {'research'|'city'} MapProfile */
+/** @typedef {'map'|'grid'} MapDisplay */
 /** @typedef {{id:string,title:string,url:string|null,scope:string,licenseUrl:string|null,attributionUrl:string|null}} EvidenceSource */
 /** @typedef {{code:string,name:string,aliases:string[],status:string,asOf:string|null,note:string,sourceIds:string[]}} Carrier */
 /** @typedef {{radio:Radio,carrier:string,channel:string|null,pcis:string[]}} Posting */
@@ -18,14 +21,59 @@
 /** @typedef {{lat:number,lon:number,radiusMetres:number}} StudyArea */
 /** @typedef {{version:1,checkedAt:string,studyArea:StudyArea,sources:EvidenceSource[],carriers:Carrier[],records:EvidenceRecord[],target:Target,coverageSchema:JsonObject,scope:JsonObject}} Dataset */
 /** @typedef {{kind:'nci'|'eci'|'tac'|'pci'|'grid'|'radio'|'channel'|'text',value:string}} SearchTerm */
-/** @typedef {{terms:SearchTerm[],carrier:string,radio:''|'lte'|'nr'|'none',layer:string,source:string}} Filters */
+/** @typedef {{terms:SearchTerm[],carrier:string,radio:''|'lte'|'nr'|'none',layer:string,source:string,view:View}} Filters */
 /** @typedef {{east:number,north:number}} Position */
+/** @typedef {{south:number,north:number,west:number,east:number}} CoverageBounds */
+/** @typedef {{code:string,name:string,estimateRows:number,coverageGrids:number}} CarrierPattern */
 /** @typedef {{carrierGroups:string[][],textTerms:SearchTerm[]}} QualifiedText */
 
 /** @type {Readonly<Record<Layer,string>>} */
 export const LAYER_LABELS = Object.freeze({lte:'LTE source estimate',nr:'NR source estimate',independentLte:'Independent LTE estimate',independentNr:'Independent NR estimate',coverage:'Coverage-grid center',outliers:'Raw PCI outlier context',wifi:'Wi-Fi source estimate',smallCells:'Administrative pole location',registeredSites:'Permit address record',documentedPlans:'Unplotted engineering plan'});
 /** @type {readonly Layer[]} */
 export const LAYERS = Object.freeze(['lte','nr','coverage','outliers','wifi','smallCells','registeredSites','independentLte','independentNr','documentedPlans']);
+
+/** @type {Readonly<Record<View,{label:string,layers:readonly Layer[],description:string,shortDescription:string,networkFilters:boolean}>>} */
+export const VIEWS = Object.freeze({
+  network:{label:'Cells + coverage',layers:['lte','nr','independentLte','independentNr','coverage'],description:'Cellular position estimates alongside coverage-grid records. Explore network prevalence and qualified PCI/channel associations while keeping source identities and coordinate meanings attached to each record.',shortDescription:'Cell estimates with retained grid bounds. Select a point to inspect its evidence.',networkFilters:true},
+  cellular:{label:'Cellular estimates',layers:['lte','nr','independentLte','independentNr'],description:'Returned LTE and NR position estimates from Apple and an independent provider mirror. These coordinates are not verified antenna sites. Coverage grids, infrastructure and Wi-Fi are available in separate views.',shortDescription:'Returned cell position estimates, with network and source identifiers attached.',networkFilters:true},
+  coverage:{label:'Coverage',layers:['coverage'],description:'Coverage-grid centers with qualified network, radio, channel and PCI postings. A matching PCI is grid context, not an assignment to a full cell ID or an antenna.',shortDescription:'Retained source grid bounds and qualified PCI / channel listings.',networkFilters:true},
+  infrastructure:{label:'Infrastructure',layers:['smallCells','registeredSites'],description:'City administrative pole and permit locations. Carrier tenants and full LTE/NR cell identities are not linked by these records; network filters are unavailable in this view.',shortDescription:'Administrative pole and permit locations. Network filters do not apply.',networkFilters:false},
+  wifi:{label:'Wi-Fi',layers:['wifi'],description:'Returned Wi-Fi location estimates in the public study area. These are separate from cellular records and personal hardware addresses are excluded from this preview.',shortDescription:'Returned Wi-Fi estimates in the public study area.',networkFilters:false},
+  diagnostics:{label:'Diagnostics',layers:['outliers'],description:'Raw PCI values outside conventional radio ranges, retained as source diagnostics. These context coordinates are not verified antennas or full cell identity assignments.',shortDescription:'Raw PCI outliers retained for source inspection.',networkFilters:true},
+  documentation:{label:'Documents',layers:['documentedPlans'],description:'Unplotted engineering-plan evidence. The source coordinate system and identity-link limitations remain in the record; this view does not place a planned coordinate on the map.',shortDescription:'Engineering-plan evidence with its source coordinate system retained.',networkFilters:false},
+  all:{label:'All records',layers:LAYERS,description:'All selected public-area records. Source estimates, coverage context, administrative locations and documents retain their separate roles. Network filters exclude records without matching network evidence.',shortDescription:'All retained public-area source records, with their coordinate roles preserved.',networkFilters:true}
+});
+
+/** Only the explicit public city profile changes the default view. @param {string} query @returns {MapProfile} */
+export function mapProfileFromQuery(query) {
+  const values = new URLSearchParams(query).getAll('map');
+  if (values.length === 0) return 'research';
+  if (values.length === 1 && values[0] === 'city') return 'city';
+  throw new Error('The map profile is invalid. Use index.html for the cellular comparison or index.html?map=city for the Downtown LA cellular evidence map.');
+}
+
+/** @param {string} query @returns {MapDisplay} */
+export function mapDisplayFromQuery(query) {
+  const values = new URLSearchParams(query).getAll('display');
+  if (values.length === 0) return 'map';
+  if (values.length === 1 && (values[0] === 'map' || values[0] === 'grid')) return values[0];
+  throw new Error('The map display is invalid. Use display=map for geographic context or display=grid for the source coordinate grid.');
+}
+
+/** @param {MapProfile} profile @returns {View} */
+export function initialViewForProfile(profile) { return profile === 'city' ? 'network' : 'cellular'; }
+
+/** @param {string} value @returns {View} */
+export function viewAt(value) {
+  switch (value) {
+    case 'cellular': case 'network': case 'coverage': case 'infrastructure': case 'wifi': case 'diagnostics': case 'documentation': case 'all': return value;
+    default: throw new Error('The selected record view is invalid. Choose a supported view from the view selector.');
+  }
+}
+
+/** @param {Layer} layer @param {View} view @returns {boolean} */
+export function layerInView(layer, view) { return VIEWS[view].layers.includes(layer); }
+
 
 /** @param {string} path @param {string} expectation @returns {never} */
 function invalid(path, expectation) {
@@ -61,6 +109,30 @@ function requiredStringAt(value, path, limit) {
 function numberAt(value, path, low, high) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < low || value > high) invalid(path, `expected a finite number from ${low} to ${high}`);
   return value;
+}
+
+/** Retained grid bounds describe the source's spatial index cell, not RF propagation. @param {Pick<EvidenceRecord,'key'|'layer'|'lat'|'lon'|'raw'>} record @returns {CoverageBounds} */
+export function coverageBounds(record) {
+  if (record.layer !== 'coverage') throw new Error(`Record ${record.key} is not a coverage grid.`);
+  const south = numberAt(record.raw.south,`${record.key}.raw.south`,-90,90);
+  const north = numberAt(record.raw.north,`${record.key}.raw.north`,-90,90);
+  const west = numberAt(record.raw.west,`${record.key}.raw.west`,-180,180);
+  const east = numberAt(record.raw.east,`${record.key}.raw.east`,-180,180);
+  if (south >= north || west >= east) invalid(`${record.key}.raw`,'coverage bounds must be ordered south < north and west < east');
+  if (record.lat === null || record.lon === null || record.lat < south || record.lat > north || record.lon < west || record.lon > east) invalid(`${record.key}.raw`,'the coverage coordinate must lie inside its retained grid bounds');
+  return {south,north,west,east};
+}
+
+/** @param {EvidenceRecord} record @returns {number|null} */
+export function sourceHorizontalAccuracy(record) {
+  const value = record.raw.hAccMetres;
+  return value === null || value === undefined ? null : numberAt(value,`${record.key}.raw.hAccMetres`,0,Number.MAX_SAFE_INTEGER);
+}
+
+/** Provider range is coverage metadata and stays separate from source horizontal accuracy. @param {EvidenceRecord} record @returns {number|null} */
+export function providerCoverageRange(record) {
+  const value = record.raw.providerRangeMetres;
+  return value === null || value === undefined ? null : numberAt(value,`${record.key}.raw.providerRangeMetres`,0,Number.MAX_SAFE_INTEGER);
 }
 
 /** @param {JsonValue} value @param {string} path @returns {string|null} */
@@ -202,6 +274,8 @@ export function validateDataset(value) {
   const recordKeys = new Set(records.map(record => record.key));
   if (recordKeys.size !== records.length) invalid('records', 'record keys must be unique');
   for (const record of records) {
+    if (record.layer === 'coverage') coverageBounds(record);
+    sourceHorizontalAccuracy(record); providerCoverageRange(record);
     if (record.sourceIds.length === 0 || record.sourceIds.some(id => !sourceIds.has(id))) invalid(`record ${record.key}.sourceIds`, 'each record must refer to at least one known evidence source');
     if (record.lat !== null && record.lon !== null && distanceMetres(studyArea.lat, studyArea.lon, record.lat, record.lon) > 5001) invalid(`record ${record.key}`, 'record coordinates fall outside the public study radius');
   }
@@ -234,6 +308,13 @@ export function validateDataset(value) {
   return {version:1,checkedAt,studyArea,sources,carriers,records,target:{recordKeys:targetRecordKeys,nci:'7587668269',carrier:'310/260',tac:'3960320',contexts,verifiedPci:null,verifiedSite:null},coverageSchema,scope};
 }
 
+/** Count source rows and grids separately; a grid may list many networks. @param {Dataset} dataset @returns {CarrierPattern[]} */
+export function carrierPatterns(dataset) {
+  const estimates = dataset.records.filter(record => ['lte','nr','independentLte','independentNr'].includes(record.layer));
+  const grids = dataset.records.filter(record => record.layer === 'coverage');
+  return dataset.carriers.map(carrier => ({code:carrier.code,name:carrier.name,estimateRows:estimates.filter(record => record.carrier === carrier.code).length,coverageGrids:grids.filter(record => record.postings.some(posting => posting.carrier === carrier.code)).length})).filter(pattern => pattern.estimateRows > 0 || pattern.coverageGrids > 0);
+}
+
 /** @param {number} lat1 @param {number} lon1 @param {number} lat2 @param {number} lon2 @returns {number} */
 export function distanceMetres(lat1, lon1, lat2, lon2) {
   const radians = Math.PI / 180;
@@ -241,7 +322,7 @@ export function distanceMetres(lat1, lon1, lat2, lon2) {
   return 6371008.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
 }
 
-/** Equirectangular display projection, centered on the public study area. @param {number} lat @param {number} lon @param {StudyArea} area @returns {Position} */
+/** Linear source-coordinate display centered on the public study area. @param {number} lat @param {number} lon @param {StudyArea} area @returns {Position} */
 export function project(lat, lon, area) {
   return {east:(lon - area.lon) * Math.PI / 180 * 6371008.8 * Math.cos(area.lat * Math.PI / 180),north:(lat - area.lat) * Math.PI / 180 * 6371008.8};
 }
@@ -249,6 +330,23 @@ export function project(lat, lon, area) {
 /** @param {number} east @param {number} north @param {StudyArea} area @returns {{lat:number,lon:number}} */
 export function unproject(east, north, area) {
   return {lat:area.lat + north / 6371008.8 * 180 / Math.PI,lon:area.lon + east / (6371008.8 * Math.cos(area.lat * Math.PI / 180)) * 180 / Math.PI};
+}
+
+/** Web Mercator display in local reference metres; latitude clips only at Mercator's polar limit. Source coordinates are retained separately. @param {number} lat @param {number} lon @param {StudyArea} area @returns {Position} */
+export function projectGeographic(lat, lon, area) {
+  const radians = Math.PI / 180;
+  const referenceScale = 6371008.8 * Math.cos(area.lat * radians);
+  const latitude = Math.max(-85.05112878,Math.min(85.05112878,lat));
+  const originNorth = Math.log(Math.tan(Math.PI / 4 + area.lat * radians / 2));
+  return {east:(lon - area.lon) * radians * referenceScale,north:(Math.log(Math.tan(Math.PI / 4 + latitude * radians / 2)) - originNorth) * referenceScale};
+}
+
+/** @param {number} east @param {number} north @param {StudyArea} area @returns {{lat:number,lon:number}} */
+export function unprojectGeographic(east, north, area) {
+  const radians = Math.PI / 180;
+  const referenceScale = 6371008.8 * Math.cos(area.lat * radians);
+  const originNorth = Math.log(Math.tan(Math.PI / 4 + area.lat * radians / 2));
+  return {lat:(2 * Math.atan(Math.exp(north / referenceScale + originNorth)) - Math.PI / 2) / radians,lon:area.lon + east / referenceScale / radians};
 }
 
 /** Parse only supported exact prefixes; malformed identities do not become broad text queries. @param {string} query @returns {SearchTerm[]} */
@@ -345,6 +443,7 @@ export function recordMatches(record, filters, dataset) {
 
 /** @param {EvidenceRecord} record @param {Filters} filters @param {Dataset} dataset @param {QualifiedText} qualified @returns {boolean} */
 function recordMatchesQualified(record, filters, dataset, qualified) {
+  if (!layerInView(record.layer,filters.view)) return false;
   if (filters.layer && record.layer !== filters.layer) return false;
   if (filters.source && !record.sourceIds.includes(filters.source)) return false;
   if (filters.radio === 'none' && (record.radio !== null || record.postings.length > 0)) return false;

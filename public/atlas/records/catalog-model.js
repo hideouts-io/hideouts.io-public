@@ -6,6 +6,8 @@ import {parseSearch} from '../preview/preview-model.js';
 /** @typedef {import('../preview/preview-model.js').SearchTerm} SearchTerm */
 /** @typedef {import('./catalog-types.js').WireEntry} WireEntry */
 /** @typedef {'lte'|'nr'|'coverage'|'outliers'|'flyover'|'flyoverCatalog'|'wifi'|'smallCells'|'registeredSites'|'independentLte'|'independentNr'|'documentedPlans'} LayerId */
+/** @typedef {'cellular'|'coverage'|'infrastructure'|'wifi'|'resources'|'diagnostics'|'documentation'|'all'} ViewId */
+/** @typedef {{id:ViewId,label:string,layers:readonly LayerId[],description:string,networkFilters:boolean}} CatalogView */
 /** @typedef {'lte'|'nr'} Radio */
 /** @typedef {{id:LayerId,label:string,count:number,locatedCount:number,unmappedCount:number,coordinateRole:string,url:string,bytes:number,sha256:string}} LayerSpec */
 /** @typedef {{version:1,checkedAt:string,totalRecords:number,geographicRecords:number,unmappedRecords:number,layers:LayerSpec[],coverageSchema:JsonObject,interpretation:JsonObject,pciIndexUrl:string,carrierRegistryUrl:string}} Manifest */
@@ -24,6 +26,23 @@ import {parseSearch} from '../preview/preview-model.js';
 
 /** @type {readonly LayerId[]} */
 export const LAYERS = Object.freeze(['lte','nr','coverage','outliers','flyover','flyoverCatalog','wifi','smallCells','registeredSites','independentLte','independentNr','documentedPlans']);
+
+/** Evidence roles remain separate even when a view groups compatible records. @type {readonly CatalogView[]} */
+export const VIEWS = Object.freeze([
+  {id:'cellular',label:'Cellular estimates',layers:['lte','nr','independentLte','independentNr'],description:'Returned LTE and NR cell-position estimates. These coordinates are not independently verified antennas. Coverage grids, Wi-Fi and map resources are in separate views.',networkFilters:true},
+  {id:'coverage',label:'Coverage',layers:['coverage'],description:'Coverage-grid centers with qualified network, radio, channel and PCI context. These records do not supply a supported full-cell identity or antenna location.',networkFilters:true},
+  {id:'infrastructure',label:'Infrastructure',layers:['smallCells','registeredSites'],description:'Public pole locations and permit addresses. No broadcast cell identity or carrier assignment is established for these records. Planned coordinates remain in Documents.',networkFilters:false},
+  {id:'wifi',label:'Wi-Fi',layers:['wifi'],description:'Returned Wi-Fi position estimates. These records have no LTE or NR network identity and do not establish personal presence.',networkFilters:false},
+  {id:'resources',label:'Map resources',layers:['flyover','flyoverCatalog'],description:'Virtual Flyover camera sequences and catalog anchors. These are map resources, not observed journeys or cell sites.',networkFilters:false},
+  {id:'diagnostics',label:'Diagnostics',layers:['outliers'],description:'Preserved raw PCI outliers from the coverage payload. These are source diagnostics, not additional sites or valid cell identities.',networkFilters:true},
+  {id:'documentation',label:'Documents',layers:['documentedPlans'],description:'Documentary planned coordinates remain unplotted in their original coordinate system. A plan does not establish a current antenna or a full-cell identity link.',networkFilters:false},
+  {id:'all',label:'All records',layers:LAYERS,description:'All retained layers together. Read each record’s coordinate role before comparing estimates, grids, administrative locations and virtual resources.',networkFilters:true}
+]);
+
+/** @param {string} id @returns {CatalogView} */
+export function catalogView(id) { const found = VIEWS.find(view => view.id === id); if (!found) fail('view filter','unsupported view'); return found; }
+/** @param {CatalogRecord} record @param {CatalogView} view @returns {boolean} */
+export function recordInView(record,view) { return view.layers.includes(record.layer); }
 
 /** @param {string} path @param {string} reason @returns {never} */
 function fail(path,reason) { throw new Error(`Invalid local catalog at ${path}: ${reason}.`); }

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "role": "Later-added public cartography, separate from retained evidence and its counts",
+  "acquiredAt": "2026-12-01",
+  "source": {
+    "name": "Protomaps Basemap v4 official Source Cooperative mirror",
+    "url": "https://data.source.coop/protomaps/openstreetmap/v4.pmtiles",
+    "docs": "https://docs.protomaps.com/basemaps/downloads",
+    "metadataFile": "source-metadata.json",
+    "snapshotField": "planetiler:osm:osmosisreplicationtime",
+    "snapshotValue": "2026-03-31T04:00:00Z",
+    "dateNote": "Metadata retains buildtime 2026-03-10T11:20:46.523Z and OSM replication time 2026-03-31T04:00:00Z as separate returned values; no independently resolved chronology is asserted. Daily build catalog returned HTTP403; the official linked mirror was used. Basemap date is not an evidence observation date."
+  },
+  "extraction": {
+    "command": "pmtiles extract https://data.source.coop/protomaps/openstreetmap/v4.pmtiles la-z15.pmtiles --bbox=-118.5,33.9,-118.0,34.3 --maxzoom=15 --download-threads=4",
+    "archiveSha256": "b2bedd5adf6d412e1bbff1a96d6a29c871047d3d65d3c4d5b5e62d73c09eff43",
+    "archiveBytes": 96604488,
+    "tool": {
+      "url": "https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles-1.31.2_Darwin_arm64.zip",
+      "digest": "sha256:40528f7f616fcbf91207cd48c8fc023d213f6d86c0cbf1f748732803d1880f3d",
+      "verified": true
+    },
+    "decoder": {
+      "name": "pmtiles",
+      "version": "3.8.1",
+      "url": "https://files.pythonhosted.org/packages/06/d4/1c451e0fb91caa3826a4ea34514ee6742802db3cbef3209976051e989d17/pmtiles-3.8.1-py3-none-any.whl",
+      "sha256": "718561bb21f8c7dd5464fdcc3b9ad0e7b1c917be60ddfdf9a5ab56b8c67f7bde",
+      "execution": "Verified wheel reader and tile modules imported in a private build process; no package installation or lifecycle hooks. Stored gzip tiles deliberately decompressed to raw MVT for static same-origin serving."
+    },
+    "outputTileIndex": "tile-index.json",
+    "tileCount": 2885,
+    "tileBytes": 159988042,
+    "maxTileBytes": 212635,
+    "verification": "pmtiles verify passed; all gzip payloads decoded; per-file SHA-256 and bytes indexed."
+  },
+  "licenses": [
+    {
+      "source": "OpenStreetMap and osmcoastline",
+      "license": "ODbL1.0",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "source": "Natural Earth",
+      "license": "Public domain",
+      "url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "source": "Daylight landcover / ESA WorldCover",
+      "license": "CC-BY4.0",
+      "url": "https://esa-worldcover.org/en/data-access"
+    }
+  ],
+  "licenseNotice": {
+    "path": "LICENSE-DATA.md",
+    "url": "https://raw.githubusercontent.com/protomaps/basemaps/42ffaaa4a85a41bfcb23e43cc0f5b492a5eca123/LICENSE_DATA.md",
+    "revision": "42ffaaa4a85a41bfcb23e43cc0f5b492a5eca123",
+    "sha256": "9d9064bc0004a507ce105b92552538dd1484cd704afe42da02a9a74c3bd4a293"
+  },
+  "changes": "Geographic/zoom selection, decompression and a custom local OpenLayers style. Original returned basemap feature payloads retained within selected tiles. No private evidence records or identities were supplied to the basemap source. No public OSM tile service was bulk-downloaded."
+}

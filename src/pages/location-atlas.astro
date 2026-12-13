@@ -19,17 +19,34 @@ const description =
   </Fragment>
   <PageHeader
     eyebrow="Research preview"
-    title="Location records, with the evidence attached."
-    lead="See what each point represents, where it came from, and which connections the evidence supports."
+    title="Location infrastructure, made visible."
+    lead="Explore preserved location-service records, carrier patterns, and coverage data. A research collection for public understanding, autonomy, and privacy."
   >
     <div class="mt-7 flex flex-wrap gap-3">
-      <a href="/atlas/records/index.html" class="btn btn-primary">
-        Explore all {recordCount} records <Icon name="arrow-right" size={16} />
+      <a href="/atlas/records/index.html#street-map-panel" class="btn btn-primary" data-testid="atlas-main-map">
+        Explore the Los Angeles map <Icon name="arrow-right" size={16} />
       </a>
       <a href="/research/local-evidence-atlas/" class="btn btn-ghost">
         Read the case study
       </a>
     </div>
+    <nav class="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-accent" aria-label="Atlas display views">
+      <a href="/atlas/records/index.html#street-map-panel" data-testid="atlas-la-map">
+        Los Angeles street map
+      </a>
+      <a href="/atlas/records/index.html#west-coast-panel" data-testid="atlas-west-coast">
+        West Coast context
+      </a>
+      <a href="/atlas/records/index.html#source-map-title" data-testid="atlas-analytical-map">
+        Analytical source map
+      </a>
+      <a href="/atlas/preview/index.html?map=city&amp;display=grid#explorer" data-testid="atlas-source-grid">
+        Source-grid view
+      </a>
+      <a href="/atlas/preview/index.html?map=city#carrier-context" data-testid="atlas-carriers">
+        Carrier comparison
+      </a>
+    </nav>
     <p class="mt-5 max-w-2xl text-sm leading-6 text-ink-3">
       This research preview retains real technical data and its evidence limits. The original unredacted evidence stays
       private and unchanged; personal hardware and access information is excluded from this separate derivative.
@@ -41,8 +58,9 @@ const description =
       How this collection came together.
     </h2>
     <p class="mt-4 max-w-3xl text-sm leading-7 text-ink-2">
-      The investigation began with local logs and cached map catalogs. Most mapped cellular records were added later
-      through deliberate research requests. These four stages keep the origin of the data separate from the analysis.
+      The private Mac review recovered GeoServices map-resource catalogs and their references. The regional LTE records,
+      public-area NR and Wi-Fi responses, and coverage grids were acquired later through deliberate research requests.
+      These four stages document the origin of the collection.
     </p>
     <ol class="mt-6 grid gap-4 sm:grid-cols-2">
       <li class="card p-6">
@@ -116,10 +134,10 @@ const description =
         </dd>
       </div>
       <div class="card p-5">
-        <dt class="text-sm text-ink-3">Verified identity-to-site links</dt>
-        <dd class="mt-2 text-3xl font-semibold tracking-tight text-ink">0</dd>
+        <dt class="text-sm text-ink-3">Source access</dt>
+        <dd class="mt-2 text-3xl font-semibold tracking-tight text-ink">Attached</dd>
         <dd class="mt-2 text-sm leading-6 text-ink-2">
-          A nearby pole, a shared PCI, or precise-looking coordinates do not establish an antenna location.
+          Inspect the retained fields, source labels, dates, and coordinate meaning behind each record.
         </dd>
       </div>
     </dl>
@@ -130,31 +148,77 @@ const description =
       Choose an evidence view
     </h2>
     <article class="card flex flex-col items-start p-6 sm:p-8">
-      <p class="eyebrow">Complete catalog</p>
-      <h3 class="mt-3 text-xl font-semibold tracking-tight text-ink">Follow every retained record.</h3>
+      <p class="eyebrow">Main view · Los Angeles street map</p>
+      <h3 class="mt-3 text-xl font-semibold tracking-tight text-ink">Find the records on the map.</h3>
       <p class="mt-3 text-sm leading-7 text-ink-2">
-        Search full LTE ECI and NR NCI values, TAC, PCI, carrier names, places, and public site identifiers. Inspect
-        complete selected source fields. Coverage wire and all {frameCount} virtual camera frames load when requested.
+        Start with Los Angeles streets and place names. The West Coast context map below keeps the city in its actual
+        geographic setting, followed by the analytical source-geometry map and complete record list. Zoom into a group
+        of records, or choose the U.S. overview, Alaska, Hawaii, or the world view. Search full LTE ECI and NR NCI
+        values, TAC, and carrier names. Choose Coverage for PCI context, Infrastructure for public poles and permits, or
+        separate Wi-Fi and virtual Map resources views. Diagnostics preserves raw outliers, and Documents keeps the
+        engineering-plan record unplotted. All records restores access to all {recordCount} retained rows. Advanced
+        options narrow the source type; complete fields, coverage wire, and all {frameCount} virtual camera frames
+        remain accessible.
       </p>
-      <a href="/atlas/records/index.html" class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent">
-        Open the full map and catalog <Icon name="arrow-right" size={14} />
+      <a
+        href="/atlas/records/index.html#street-map-panel"
+        class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent"
+      >
+        Open the Los Angeles map and full catalog <Icon name="arrow-right" size={14} />
       </a>
     </article>
     <article class="card flex flex-col items-start p-6 sm:p-8">
-      <p class="eyebrow">Downtown Los Angeles case</p>
-      <h3 class="mt-3 text-xl font-semibold tracking-tight text-ink">One identity. Two source estimates.</h3>
+      <p class="eyebrow">Downtown Los Angeles network map</p>
+      <h3 class="mt-3 text-xl font-semibold tracking-tight text-ink">Cell estimates and coverage, together.</h3>
       <p class="mt-3 text-sm leading-7 text-ink-2">
-        Compare the actual returned coordinates for NR 310/260, TAC 3960320, NCI 7587668269. Their centers are 69.38 m
-        apart. Neither an assigned PCI nor a physical installation has been independently established.
+        Explore 3,513 LTE/NR estimate records and 4,551 source grids over saved local streets in the public 5 km study
+        area. Switch between the geographic street map and the original source-grid plot. Compare network labels and
+        carrier patterns, then switch to public infrastructure or Wi-Fi records while keeping each source visible.
       </p>
-      <a href="/atlas/preview/index.html" class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent">
-        Inspect the exact NR comparison <Icon name="arrow-right" size={14} />
+      <a
+        href="/atlas/preview/index.html?map=city#explorer"
+        class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent"
+      >
+        Open the focused study map <Icon name="arrow-right" size={14} />
+      </a>
+      <a
+        href="/atlas/preview/index.html?map=city&amp;display=grid#explorer"
+        class="mt-4 text-sm font-medium text-accent"
+      >
+        Open the source-grid plot
+      </a>
+      <a href="/atlas/preview/index.html#target-case" class="mt-4 text-sm font-medium text-accent">
+        Inspect the separate NCI source comparison
       </a>
     </article>
   </section>
 
   <section class="container-x pt-12">
     <div class="prose-readme max-w-[48rem]">
+      <AnchorHeading id="functions">What this software does.</AnchorHeading>
+      <p>
+        Location Services on Mac uses local Wi-Fi information for positioning, as Apple’s{' '}
+        <a href="https://support.apple.com/en-ie/guide/mac-help/mh35873/27/mac/27" rel="noopener noreferrer">
+          Mac location guide
+        </a>{' '}
+        explains. Apple’s{' '}
+        <a href="https://www.apple.com/legal/privacy/data/en/location-services/" rel="noopener noreferrer">
+          Location Services policy
+        </a>{' '}
+        describes crowdsourced Wi-Fi and cellular reference data on supported devices. The recovered GeoServices files
+        contain shared map-resource references; the Atlas’s large cellular and grid layers came from later research
+        downloads.
+      </p>
+      <p>
+        Apple’s{' '}
+        <a href="https://www.apple.com/legal/privacy/data/en/apple-maps/" rel="noopener noreferrer">
+          Maps privacy policy
+        </a>{' '}
+        lists request time, visible map boundaries, and interactions as information sent to Apple when Maps is used,
+        with device location included when access is authorized. That documents a service’s behavior. Evidence of what
+        ran or was transmitted on this particular Mac remains a separate question. The records and their acquisition
+        history make that distinction inspectable.
+      </p>
       <AnchorHeading id="meaning">Keep the source role attached.</AnchorHeading>
       <p>
         A returned LTE, NR, or Wi-Fi position is a service estimate. A coverage-grid center represents an area and its
@@ -164,16 +228,24 @@ const description =
       </p>
       <p>
         Carrier labels explain network codes: 310/260 is associated with T-Mobile, 310/410 with AT&amp;T, and 311/480
-        with Verizon. Assignment dates and unresolved codes remain visible. Names do not identify antenna ownership or a
-        subscriber’s retail plan. PCI searches qualify the same source posting by network, radio, and channel; they do
-        not join a full cell identity to nearby coverage.
+        with Verizon. Assignment dates and unresolved codes remain visible. The LTE acquisition explicitly selected
+        310/260. That acquisition selection accounts for all 38,511 T-Mobile records in the regional LTE layer. The
+        separate NR response returned 99 T-Mobile records and one AT&amp;T record without a recorded carrier selector;
+        that response mixture remains a research question.
+      </p>
+      <p>
+        All 4,551 retained coverage grids in the focused study area contain references for T-Mobile, AT&amp;T, and
+        Verizon together. The map makes these overlapping network contexts visible. Carrier totals describe the saved
+        sources and acquisition scope. PCI searches keep carrier, radio, and channel together in the same source
+        posting.
       </p>
       <AnchorHeading id="method">Read the research before connecting the dots.</AnchorHeading>
       <p>
         The <a href="/research/local-evidence-atlas/">case study</a> explains the acquisition sources, native parser
         evidence, exact identity comparison, remaining gaps, and limits of interpretation. The interactive views render
-        their geography locally, using retained coordinates and generalized land shapes. They make no third-party
-        runtime requests and do not request your location or device access.
+        their geography locally, using retained coordinates, a saved street basemap, and West Coast geographic context.
+        The separate analytical view keeps the source geometry available below. These views make no third-party runtime
+        requests and do not request your location or device access.
       </p>
       <p>
         Observation time is unknown for the mapped rows. Provider database dates, permit dates, and acquisition dates
