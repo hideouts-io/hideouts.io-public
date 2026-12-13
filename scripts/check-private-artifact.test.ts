@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  truncateSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +39,25 @@ print(module['png_metadata'](pathlib.Path(sys.argv[2]).read_bytes()))
     timeout: 10_000,
   });
   return { status: result.status, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+}
+
+function artifactFiles(root: string): Readonly<{ status: number | null; stdout: string; stderr: string }> {
+  const script = String.raw`
+import pathlib, runpy, sys
+module = runpy.run_path(sys.argv[1])
+root = pathlib.Path(sys.argv[2])
+print('\n'.join(path.relative_to(root).as_posix() for path in module['artifact_files'](root)))
+`;
+  const result = spawnSync('python3', ['-I', '-c', script, extractor, root], {
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+  return { status: result.status, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+}
+
+function sparseFile(path: string, bytes: number): void {
+  writeFileSync(path, '');
+  truncateSync(path, bytes);
 }
 
 function changeManifestPng(source: string, destination: string, replacement: string): void {
@@ -150,6 +178,137 @@ function checkAt(
 function check(root: string): Readonly<{ status: number | null; stderr: string }> {
   return checkAt(root, join(root, 'build', 'dist'), 'manifest.json', 'receipt.json');
 }
+
+test('extractor budgets source and output separately and retains every nested dist path', () => {
+  const temporary = mkdtempSync(join(tmpdir(), 'hideouts-extractor-trees-test-'));
+  const root = join(temporary, 'artifact');
+  mkdirSync(root);
+  try {
+    const expected: string[] = [];
+    for (const directory of ['src', 'dist']) {
+      mkdirSync(join(root, directory));
+      for (let index = 0; index < 9; index++) {
+        const path = `${directory}/part-${index}.bin`;
+        sparseFile(join(root, path), 32 * 1024 * 1024);
+        expected.push(path);
+      }
+    }
+    for (const directory of ['public/dist', 'dist/assets/dist']) {
+      mkdirSync(join(root, directory), { recursive: true });
+      const path = `${directory}/retained.txt`;
+      writeFileSync(join(root, path), '');
+      expected.push(path);
+    }
+    const result = artifactFiles(root);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.trimEnd().split('\n').sort(), expected.sort());
+    const output = join(temporary, 'extractions.json');
+    const cli = spawnSync('python3', ['-I', extractor, root, output], { encoding: 'utf8', timeout: 10_000 });
+    assert.equal(cli.status, 0, cli.stderr);
+    assert.deepEqual(JSON.parse(readFileSync(output, 'utf8')), { schema: 1, images: [], search_files: [] });
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+for (const directory of ['src', 'dist']) {
+  test(`extractor rejects a ${directory} tree above its independent byte budget`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'hideouts-extractor-trees-test-'));
+    try {
+      mkdirSync(join(root, 'dist'));
+      mkdirSync(join(root, directory), { recursive: true });
+      for (let index = 0; index < 17; index++) {
+        sparseFile(join(root, directory, `part-${index}.bin`), 32 * 1024 * 1024);
+      }
+      const result = artifactFiles(root);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /artifact extraction: tree size or count limit exceeded/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test(`extractor rejects a ${directory} file above the individual byte limit`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'hideouts-extractor-trees-test-'));
+    try {
+      mkdirSync(join(root, 'dist'));
+      mkdirSync(join(root, directory), { recursive: true });
+      sparseFile(join(root, directory, 'oversized.bin'), 32 * 1024 * 1024 + 1);
+      const result = artifactFiles(root);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /artifact extraction: unsupported file or size/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test(`extractor rejects a nested symlink in ${directory}`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'hideouts-extractor-trees-test-'));
+    try {
+      mkdirSync(join(root, 'dist'));
+      mkdirSync(join(root, directory, 'nested'), { recursive: true });
+      writeFileSync(join(root, 'target.txt'), '');
+      symlinkSync(join(root, 'target.txt'), join(root, directory, 'nested', 'linked.txt'));
+      const result = artifactFiles(root);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /artifact extraction: symlink rejected/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+test('extractor rejects a symlink in place of the top-level dist directory', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hideouts-extractor-trees-test-'));
+  try {
+    mkdirSync(join(root, 'output'));
+    symlinkSync(join(root, 'output'), join(root, 'dist'), 'dir');
+    const result = artifactFiles(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /artifact extraction: missing or unsupported site output/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('extractor requires an existing directory for site output', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hideouts-extractor-trees-test-'));
+  try {
+    const missing = artifactFiles(root);
+    assert.notEqual(missing.status, 0);
+    assert.match(missing.stderr, /artifact extraction: missing or unsupported site output/);
+    writeFileSync(join(root, 'dist'), '');
+    const regularFile = artifactFiles(root);
+    assert.notEqual(regularFile.status, 0);
+    assert.match(regularFile.stderr, /artifact extraction: missing or unsupported site output/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('extractor enforces the combined file-count limit across otherwise valid trees', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hideouts-extractor-trees-test-'));
+  try {
+    const expected: string[] = [];
+    for (const directory of ['src', 'dist']) {
+      mkdirSync(join(root, directory));
+      for (let index = 0; index < 10_000; index++) {
+        const path = `${directory}/item-${index}.txt`;
+        writeFileSync(join(root, path), '');
+        expected.push(path);
+      }
+    }
+    const atLimit = artifactFiles(root);
+    assert.equal(atLimit.status, 0, atLimit.stderr);
+    assert.deepEqual(atLimit.stdout.trimEnd().split('\n').sort(), expected.sort());
+    writeFileSync(join(root, 'dist', 'one-too-many.txt'), '');
+    const overLimit = artifactFiles(root);
+    assert.notEqual(overLimit.status, 0);
+    assert.match(overLimit.stderr, /artifact extraction: combined file count limit exceeded/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test('clean output records a deterministic complete tree manifest', () => {
   const root = fixture();
