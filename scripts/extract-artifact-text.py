@@ -23,10 +23,13 @@ JUMBF_UUID_SUFFIX = bytes.fromhex("00110010800000aa00389b71")
 EMBEDDED_FILE_UUID = bytes.fromhex("40cb0c32bb8a489da70b2ad6f47f4369")
 
 
-def files_under(root: pathlib.Path) -> list[pathlib.Path]:
+def files_under(root: pathlib.Path, excluded_top_level: frozenset[str]) -> list[pathlib.Path]:
     files: list[pathlib.Path] = []
     total_bytes = 0
     for folder, directories, names in os.walk(root, followlinks=False):
+        if pathlib.Path(folder) == root:
+            directories[:] = [name for name in directories if name not in excluded_top_level]
+            names = [name for name in names if name not in excluded_top_level]
         directories.sort()
         names.sort()
         for name in [*directories, *names]:
@@ -43,6 +46,18 @@ def files_under(root: pathlib.Path) -> list[pathlib.Path]:
                 raise ValueError("artifact extraction: tree size or count limit exceeded")
             files.append(path)
     return files
+
+
+def artifact_files(root: pathlib.Path) -> list[pathlib.Path]:
+    """Apply the verifier's separate source/output byte budgets and one file-count budget."""
+    output_root = root / "dist"
+    if output_root.is_symlink() or not output_root.is_dir():
+        raise ValueError("artifact extraction: missing or unsupported site output")
+    source_files = files_under(root, frozenset({"dist"}))
+    output_files = files_under(output_root, frozenset())
+    if len(source_files) + len(output_files) > MAX_FILES:
+        raise ValueError("artifact extraction: combined file count limit exceeded")
+    return source_files + output_files
 
 
 def extract(command: list[str]) -> str:
@@ -380,7 +395,7 @@ def main() -> None:
     output = pathlib.Path(sys.argv[2])
     images: list[dict[str, str]] = []
     search_files: list[dict[str, str]] = []
-    for path in files_under(root):
+    for path in artifact_files(root):
         relative_path = path.relative_to(root).as_posix()
         extension = path.suffix.lower()
         if extension not in IMAGE_EXTENSIONS and not extension.startswith(".pf_") and extension != ".pagefind":
