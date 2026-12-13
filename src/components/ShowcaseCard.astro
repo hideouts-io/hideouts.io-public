@@ -5,9 +5,10 @@ import Icon from './Icon.astro';
 interface Props {
   project: ShowcaseProject;
   headingLevel: 'h2' | 'h3';
+  sizes: string;
 }
 
-const { project, headingLevel: H } = Astro.props;
+const { project, headingLevel: H, sizes } = Astro.props;
 ---
 
 <article class="card card-link group flex h-full flex-col overflow-hidden" data-showcase-project={project.slug}>
@@ -15,6 +16,8 @@ const { project, headingLevel: H } = Astro.props;
     <figure class="border-b border-line">
       <img
         src={project.artwork.card}
+        srcset={`${project.artwork.mobile} 640w, ${project.artwork.tablet} 1024w, ${project.artwork.card} 1200w`}
+        sizes={sizes}
         alt={project.artwork.alt}
         width={1200}
         height={675}
