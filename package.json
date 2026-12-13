@@ -17,7 +17,7 @@
     "check:allowlist": "node scripts/check-allowlist.ts",
     "check:links": "node scripts/check-links.ts",
     "check:search-results": "node scripts/check-search-results.mjs",
-    "verify": "npm run check:allowlist && npm run check:links && npm run check:search-results",
+    "verify": "node scripts/check-catalog-publication.ts && npm run check:allowlist && npm run check:links && npm run check:search-results",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

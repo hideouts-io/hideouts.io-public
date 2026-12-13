@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ShowcaseCard from '../../components/ShowcaseCard.astro';
+import { showcaseHref, showcaseWebsites } from '../../data/showcase';
+import { breadcrumbs, organization, siteUrl } from '../../lib/seo';
+
+const websites = showcaseWebsites();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    organization,
+    {
+      '@type': 'CollectionPage',
+      name: 'hideouts websites',
+      url: siteUrl('/websites/'),
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: websites.map((project, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: project.name,
+          url: siteUrl(showcaseHref(project)),
+        })),
+      },
+    },
+    breadcrumbs([{ name: 'Websites', path: '/websites/' }]),
+  ],
+};
+---
+
+<Base
+  title="Websites"
+  description="Storefront experiences and interactive website prototypes by hideouts.io."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Websites"
+    title="Useful experiences, built for the web"
+    lead="Explore storefront design and interactive prototypes, with each project's current stage made clear."
+  />
+  <section class="container-x pt-10" aria-label="Website projects">
+    <ul class="grid gap-5 md:grid-cols-2">
+      {websites.map((project) => (
+        <li>
+          <ShowcaseCard project={project} headingLevel="h2" />
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

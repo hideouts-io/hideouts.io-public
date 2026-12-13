@@ -11,7 +11,7 @@ export const organization = {
   name: 'hideouts.io',
   url: siteUrl('/'),
   logo: siteUrl('/icons/icon-512.png'),
-  description: 'Open-source macOS and iOS privacy and security tools and evidence-first research.',
+  description: 'Independent apps, focused websites and evidence-first research.',
   sameAs: ['https://github.com/hideouts-io'],
 };
 

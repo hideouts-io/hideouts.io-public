@@ -1,0 +1,148 @@
+---
+import Base from '../layouts/Base.astro';
+import { showcaseHref, showcaseSourceLabel, type ShowcaseKind, type ShowcaseProject } from '../data/showcase';
+import { breadcrumbs, organization, siteUrl } from '../lib/seo';
+
+interface Props {
+  project: ShowcaseProject;
+}
+
+const { project } = Astro.props;
+const labels: Readonly<Record<ShowcaseKind, string>> = {
+  app: 'Application',
+  website: 'Website',
+  experiment: 'Experiment',
+};
+const pageUrl = siteUrl(showcaseHref(project));
+const sourceUrl = project.source.availability === 'public' ? project.source.sourceUrl : null;
+const sourceLabel = showcaseSourceLabel(project);
+const entity = {
+  '@type': project.kind === 'app' ? 'SoftwareApplication' : project.kind === 'website' ? 'WebSite' : 'CreativeWork',
+  '@id': `${pageUrl}#project`,
+  name: project.name,
+  description: project.summary,
+  url: project.publicPreview?.url ?? pageUrl,
+  creator: { '@id': organization['@id'] },
+  ...(project.kind === 'app' ? { operatingSystem: project.platforms.join(', ') } : {}),
+  ...(project.artwork ? { image: siteUrl(project.artwork.share) } : {}),
+};
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    organization,
+    {
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      name: project.name,
+      description: project.summary,
+      url: pageUrl,
+      mainEntity: { '@id': entity['@id'] },
+    },
+    entity,
+    breadcrumbs([{ name: project.name, path: showcaseHref(project) }]),
+  ],
+};
+---
+
+<Base
+  title={project.name}
+  description={project.summary}
+  image={project.artwork?.share}
+  imageAlt={project.artwork?.alt}
+  imageDimensions={project.artwork ? { width: 1200, height: 630 } : undefined}
+  jsonLd={jsonLd}
+>
+  <article data-pagefind-body data-pagefind-meta={`title:${project.name}`}>
+    <header class="relative overflow-hidden border-b border-line">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+      <div class="container-x relative pt-16 pb-14 sm:pt-20">
+        <p class="eyebrow">
+          {labels[project.kind]} · {project.stageLabel}
+        </p>
+        <h1 class="mt-4 max-w-4xl text-4xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-6xl">
+          {project.name}
+        </h1>
+        <p class="mt-5 max-w-3xl text-xl leading-8 text-pretty text-ink-2">{project.tagline}</p>
+        <p class="mt-4 max-w-3xl text-base leading-8 text-ink-2">{project.summary}</p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <span class="chip">{sourceLabel}</span>
+          {project.platforms.map((platform) => (
+            <span class="chip">{platform}</span>
+          ))}
+        </div>
+        {(project.publicPreview || sourceUrl) && (
+          <div class="mt-8 flex flex-wrap gap-3">
+            {project.publicPreview && (
+              <a href={project.publicPreview.url} class="btn btn-primary" rel="noopener noreferrer">
+                {project.publicPreview.label}
+              </a>
+            )}
+            {sourceUrl && (
+              <a href={sourceUrl} class="btn btn-secondary" rel="noopener noreferrer">
+                View public source
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </header>
+
+    {project.artwork && (
+      <figure class="container-x pt-10">
+        <picture>
+          <source media="(max-width: 639px)" srcset={project.artwork.mobile} width={640} height={360} />
+          <source media="(max-width: 1023px)" srcset={project.artwork.tablet} width={1024} height={576} />
+          <img
+            src={project.artwork.desktop}
+            alt={project.artwork.alt}
+            width={1600}
+            height={900}
+            fetchpriority="high"
+            decoding="async"
+            class="w-full rounded-2xl border border-line"
+          />
+        </picture>
+        <figcaption class="mt-3 text-sm text-ink-3">{project.artwork.label}</figcaption>
+      </figure>
+    )}
+
+    <section class="container-x pt-12" aria-labelledby="project-capabilities">
+      <h2 id="project-capabilities" class="text-2xl font-semibold tracking-tight text-ink">
+        What it helps with
+      </h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {project.capabilities.map((capability) => (
+          <li class="card p-5 text-base leading-7 text-ink-2">{capability}</li>
+        ))}
+      </ul>
+    </section>
+
+    {project.editions && (
+      <section class="container-x pt-12" aria-labelledby="project-editions">
+        <h2 id="project-editions" class="text-2xl font-semibold tracking-tight text-ink">
+          Editions
+        </h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          {project.editions.map((edition) => (
+            <article class="card p-5">
+              <h3 class="text-lg font-semibold text-ink">{edition.name}</h3>
+              <p class="mt-2 text-sm text-ink-3">{edition.platforms.join(' · ')}</p>
+              <p class="mt-3 leading-7 text-ink-2">{edition.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="container-x pt-12" aria-labelledby="project-stage">
+      <div class="card p-6 sm:p-8">
+        <p class="eyebrow">{project.stageLabel}</p>
+        <h2 id="project-stage" class="mt-3 text-2xl font-semibold tracking-tight text-ink">
+          Current stage
+        </h2>
+        <p class="mt-4 max-w-3xl text-base leading-8 text-ink-2">{project.stageNote}</p>
+      </div>
+    </section>
+  </article>
+</Base>

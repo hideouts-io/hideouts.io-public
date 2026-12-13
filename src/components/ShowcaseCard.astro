@@ -1,0 +1,47 @@
+---
+import { showcaseHref, showcaseSourceLabel, type ShowcaseProject } from '../data/showcase';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: ShowcaseProject;
+  headingLevel: 'h2' | 'h3';
+}
+
+const { project, headingLevel: H } = Astro.props;
+---
+
+<article class="card card-link group flex h-full flex-col overflow-hidden" data-showcase-project={project.slug}>
+  {project.artwork && (
+    <figure class="border-b border-line">
+      <img
+        src={project.artwork.card}
+        alt={project.artwork.alt}
+        width={1200}
+        height={675}
+        loading="lazy"
+        decoding="async"
+        class="aspect-video w-full object-cover"
+      />
+      <figcaption class="px-5 py-2 text-xs text-ink-3">{project.artwork.label}</figcaption>
+    </figure>
+  )}
+  <div class="flex flex-1 flex-col p-5">
+    <div class="mb-3 flex flex-wrap gap-1.5">
+      <span class="chip">{project.stageLabel}</span>
+      {project.platforms.map((platform) => (
+        <span class="chip">{platform}</span>
+      ))}
+    </div>
+    <H class="text-lg font-semibold tracking-tight text-ink">
+      <a href={showcaseHref(project)} class="stretched-link" data-testid={`showcase-${project.slug}`}>
+        {project.name}
+      </a>
+    </H>
+    <p class="mt-2 text-sm leading-6 text-ink-2">{project.tagline}</p>
+    <p class="mt-3 text-sm leading-6 text-ink-3">{project.summary}</p>
+    <div class="mt-auto flex items-center justify-between gap-3 pt-5 text-xs text-ink-3">
+      <span>{showcaseSourceLabel(project)}</span>
+      <Icon name="arrow-right" size={16} class="text-ink-3 group-hover:text-accent" />
+    </div>
+  </div>
+</article>

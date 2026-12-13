@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import AppCard from '../components/AppCard.astro';
 import ResearchCard from '../components/ResearchCard.astro';
+import ShowcaseCard from '../components/ShowcaseCard.astro';
+import { showcaseApps, showcaseWebsites, showcaseExperiments } from '../data/showcase';
 import AppIcon from '../components/AppIcon.astro';
 import Platforms from '../components/Platforms.astro';
 import { appEntries, displayLogo, researchEntries, appsByCategory, recentReleases, fmtDate } from '../lib/content';
@@ -10,6 +12,9 @@ import { organization, website } from '../lib/seo';
 
 const apps = appEntries();
 const research = researchEntries();
+const curatedApps = showcaseApps();
+const websites = showcaseWebsites();
+const experiments = showcaseExperiments();
 const flagship = apps.find((a) => a.featured)!;
 const flagshipLogo = displayLogo(flagship);
 const hero = flagship.gh.gallery[0];
@@ -20,12 +25,12 @@ const principles = [
   {
     icon: 'eye',
     title: 'Observe first, change explicitly',
-    body: 'Scanners and inspectors are read-only. Tools that do change something, like mounting a volume or disabling an interface, say so and ask first.',
+    body: 'Inspection tools separate observation from actions that change a device. Product pages explain the controls and choices each project supports.',
   },
   {
     icon: 'lock',
-    title: 'Local-first, no telemetry',
-    body: 'Tools run on your machine with no accounts or analytics. Where one needs the network, its README says exactly why.',
+    title: 'Clear data boundaries',
+    body: 'Local tools, network services and website previews have different needs. Each project describes its scope; this website uses no analytics or trackers.',
   },
   {
     icon: 'scale',
@@ -35,7 +40,7 @@ const principles = [
   {
     icon: 'fingerprint',
     title: 'Evidence you can verify',
-    body: 'Hashed outputs, sanitized screenshots, and reproducible steps, so you don’t have to take our word for it.',
+    body: 'Research links to evidence. Product pages distinguish available capabilities, development work and promotional illustrations.',
   },
 ] as const;
 
@@ -49,30 +54,30 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
     <div class="hero-grid"></div>
     <div class="container-x relative grid items-center gap-12 pt-16 pb-20 sm:pt-24 lg:grid-cols-[1.05fr_1fr] lg:pb-28">
       <div>
-        <p class="eyebrow">Independent macOS &amp; iOS security lab</p>
+        <p class="eyebrow">Independent apps, websites &amp; research</p>
         <h1 class="mt-5 text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance text-ink sm:text-6xl">
-          See what your Mac and iPhone are really doing.
+          Make the complicated useful.
         </h1>
         <p class="mt-6 max-w-xl text-lg leading-8 text-pretty text-ink-2">
-          Open-source apps for security posture, code-signing inspection, iPhone diagnostics, and packet capture, plus
-          evidence-first research into Apple internals. Each tool shows you exactly what it observes, and nothing more.
+          Apps for everyday decisions and technical work. Focused websites with a clear purpose. Research with evidence
+          you can examine. Explore what each project does, where it stands and how its source is shared.
         </p>
         <div class="mt-9 flex flex-wrap gap-3">
           <a href="/apps/" class="btn btn-primary">
             Explore apps <Icon name="arrow-right" size={16} />
           </a>
-          <a href="/research/" class="btn btn-ghost">
-            Read research
+          <a href="/websites/" class="btn btn-ghost">
+            Explore websites
           </a>
         </div>
         <dl class="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6">
           <div>
             <dt class="text-xs text-ink-3">Apps</dt>
-            <dd class="mt-1 text-2xl font-semibold tracking-tight text-ink">{apps.length}</dd>
+            <dd class="mt-1 text-2xl font-semibold tracking-tight text-ink">{apps.length + curatedApps.length}</dd>
           </div>
           <div>
-            <dt class="text-xs text-ink-3">Research papers</dt>
-            <dd class="mt-1 text-2xl font-semibold tracking-tight text-ink">{research.length}</dd>
+            <dt class="text-xs text-ink-3">Websites</dt>
+            <dd class="mt-1 text-2xl font-semibold tracking-tight text-ink">{websites.length}</dd>
           </div>
           <div>
             <dt class="text-xs text-ink-3">Trackers on this site</dt>
@@ -111,13 +116,51 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
               <Icon name="shield" size={17} />
             </span>
             <div class="text-sm">
-              <p class="font-medium text-ink">Typed confirmation</p>
-              <p class="text-xs text-ink-3">before any change to a device</p>
+              <p class="font-medium text-ink">Purposeful tools</p>
+              <p class="text-xs text-ink-3">clear capabilities and boundaries</p>
             </div>
           </div>
         </div>
       )}
     </div>
+  </section>
+
+  <section class="container-x pt-20" aria-labelledby="new-projects-heading">
+    <p class="eyebrow">New to the portfolio</p>
+    <h2 id="new-projects-heading" class="mt-3 text-3xl font-semibold tracking-tight text-ink">
+      Everyday apps, considered carefully
+    </h2>
+    <p class="mt-3 max-w-2xl leading-7 text-ink-2">
+      Parking plans, capability inventories and focused Mac utilities. Availability and source access are labeled on
+      every project.
+    </p>
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {curatedApps.map((project) => (
+        <li>
+          <ShowcaseCard project={project} headingLevel="h3" />
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="container-x pt-24" aria-labelledby="websites-heading">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Websites</p>
+        <h2 id="websites-heading" class="mt-3 text-3xl font-semibold tracking-tight text-ink">
+          Experiences with a point of view
+        </h2>
+      </div>
+      <a href="/websites/" class="text-sm font-medium text-accent">
+        All websites <Icon name="arrow-right" size={14} />
+      </a>
+    </div>
+    <ul class="mt-8 grid gap-4 md:grid-cols-2">
+      {websites.map((project) => (
+        <li>
+          <ShowcaseCard project={project} headingLevel="h3" />
+        </li>
+      ))}
+    </ul>
   </section>
 
   <!-- Flagship -->
@@ -140,6 +183,10 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
             </div>
           </div>
           <p class="mt-6 leading-7 text-ink-2">{flagship.summary}</p>
+          <p class="mt-3 text-sm leading-6 text-ink-3">
+            Capabilities reviewed from current public source. Packaged releases can differ; the app page distinguishes
+            source and download status.
+          </p>
           <div class="mt-8 flex flex-wrap gap-3">
             <a href={flagship.href} class="btn btn-primary">
               View app <Icon name="arrow-right" size={16} />
@@ -220,7 +267,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
   <section class="container-x pt-24" aria-labelledby="principles-heading">
     <p class="eyebrow">How we build</p>
     <h2 id="principles-heading" class="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-ink">
-      Security tools should be the most trustworthy software on your machine.
+      Useful work starts with clear expectations.
     </h2>
     <ul class="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
       {principles.map((p) => (
@@ -260,6 +307,23 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
     </ul>
   </section>
 
+  <section class="container-x pt-24" aria-labelledby="experiments-heading">
+    <p class="eyebrow">Experiments</p>
+    <h2 id="experiments-heading" class="mt-3 text-3xl font-semibold tracking-tight text-ink">
+      Questions worth testing
+    </h2>
+    <p class="mt-3 max-w-2xl leading-7 text-ink-2">
+      Bounded laboratory and command-line prototypes, with their limits stated alongside their capabilities.
+    </p>
+    <ul class="mt-8 grid gap-4 md:grid-cols-3">
+      {experiments.map((project) => (
+        <li>
+          <ShowcaseCard project={project} headingLevel="h3" />
+        </li>
+      ))}
+    </ul>
+  </section>
+
   <!-- Releases + contribute -->
   <section class="container-x grid gap-4 pt-24 lg:grid-cols-[1.2fr_1fr]">
     <div class="card p-6 sm:p-8" aria-labelledby="releases-heading">
@@ -287,11 +351,11 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, webs
     </div>
     <div class="card flex flex-col p-6 sm:p-8" aria-labelledby="contribute-heading">
       <h2 id="contribute-heading" class="text-xl font-semibold tracking-tight text-ink">
-        The listed tools are open source
+        Explore the open-source projects
       </h2>
       <p class="mt-3 leading-7 text-ink-2">
-        Read the code, check the evidence, and help improve it. Bug reports with reproducible steps, focused pull
-        requests, and research corrections are all welcome.
+        Public-source projects welcome reproducible bug reports, focused pull requests and research corrections.
+        Closed-source products share capabilities and media; their implementation remains private.
       </p>
       <div class="mt-auto flex flex-wrap gap-3 pt-6">
         <a href="/contribute/" class="btn btn-primary">

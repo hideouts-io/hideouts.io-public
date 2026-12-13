@@ -16,6 +16,8 @@ import { join, extname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALLOWED_REPOS, FORMER_REPO_NAMES, INFRA_REPOS, GITHUB_OWNER } from '../src/data/projects.ts';
 
+import { isCuratedPublicRepository, isPublicMarketingName } from '../src/lib/catalog-publication.ts';
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 
@@ -56,7 +58,9 @@ if (token) {
       const name = repo.name.toLowerCase();
       if (allowed.has(name)) continue;
       // The account listing is supplemental; a current private policy is still required.
-      if (repo.private || NEVER.some((n) => name.startsWith(n.toLowerCase()))) forbidden.add(name);
+      if (NEVER.some((n) => name.startsWith(n.toLowerCase()))) forbidden.add(name);
+      else if (repo.private && !isPublicMarketingName(name)) forbidden.add(name);
+      else if (repo.private) continue;
       else unlisted.add(name);
     }
   } catch (error) {
@@ -89,7 +93,11 @@ for await (const file of walk(DIST)) {
   const rel = relative(ROOT, file);
   for (const m of text.matchAll(ownerRef)) {
     const name = m[1].replace(/\.git$/, '');
-    if (!allowed.has(name.toLowerCase()) && name.toLowerCase() !== GITHUB_OWNER.toLowerCase()) {
+    if (
+      !allowed.has(name.toLowerCase()) &&
+      !isCuratedPublicRepository(name) &&
+      name.toLowerCase() !== GITHUB_OWNER.toLowerCase()
+    ) {
       problems.push(`${rel}: references non-allowlisted repo "${GITHUB_OWNER}/${name}"`);
     }
   }
