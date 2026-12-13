@@ -5,6 +5,7 @@ import AppIcon from '../../components/AppIcon.astro';
 import AppCard from '../../components/AppCard.astro';
 import Platforms from '../../components/Platforms.astro';
 import ReadmeBody from '../../components/ReadmeBody.astro';
+import ReadmeProvenance from '../../components/ReadmeProvenance.astro';
 import ThemedArtwork from '../../components/ThemedArtwork.astro';
 import SandboxLensFeatures from '../../components/SandboxLensFeatures.astro';
 import ProjectScreenshots from '../../components/ProjectScreenshots.astro';
@@ -524,17 +525,21 @@ const jsonLd = {
 
   <!-- Documentation: the README, whose own h2 sections follow the page h1 -->
   <section class="container-x pt-16" aria-label="Documentation">
-    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
-      <p class="text-2xl font-semibold tracking-tight text-ink">Documentation</p>
-      <a
-        href={`${gh.htmlUrl}#readme`}
-        class="inline-flex items-center gap-1 text-sm text-ink-3 hover:text-ink"
-        rel="noopener noreferrer"
-      >
-        Synced from the README on GitHub · {fmtDate(gh.fetchedAt)}
-        <Icon name="arrow-up-right" size={12} />
-      </a>
-    </div>
+    {e.reviewedReadmeLink ? (
+      <ReadmeProvenance repo={e.repo} reviewedReadmeLink={e.reviewedReadmeLink} />
+    ) : (
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
+        <p class="text-2xl font-semibold tracking-tight text-ink">Documentation</p>
+        <a
+          href={`${gh.htmlUrl}#readme`}
+          class="inline-flex items-center gap-1 text-sm text-ink-3 hover:text-ink"
+          rel="noopener noreferrer"
+        >
+          Synced from the README on GitHub · {fmtDate(gh.fetchedAt)}
+          <Icon name="arrow-up-right" size={12} />
+        </a>
+      </div>
+    )}
 
     <div class="mt-10">
       <ReadmeBody gh={gh} title={e.name} />

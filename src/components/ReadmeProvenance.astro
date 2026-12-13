@@ -1,0 +1,36 @@
+---
+import { GITHUB_OWNER, validateReviewedReadmeLink, type ReviewedReadmeLink } from '../data/projects';
+
+interface Props {
+  repo: string;
+  reviewedReadmeLink: ReviewedReadmeLink;
+}
+
+const { repo, reviewedReadmeLink } = Astro.props;
+validateReviewedReadmeLink(reviewedReadmeLink);
+const reviewedUrl: string = `https://github.com/${GITHUB_OWNER}/${repo}/blob/${reviewedReadmeLink.commitSha}/README.md`;
+const reviewedDate: string = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(new Date(`${reviewedReadmeLink.reviewedAt}T00:00:00.000Z`));
+---
+
+<div
+  class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4"
+  data-readme-provenance
+  data-pagefind-ignore
+>
+  <div>
+    <p class="text-2xl font-semibold tracking-tight text-ink">Documentation</p>
+    <p class="mt-2 text-sm text-ink-3">Retained documentation · source revision not recorded</p>
+  </div>
+  <a
+    href={reviewedUrl}
+    class="max-w-full text-sm text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-ink"
+    rel="noopener noreferrer"
+    data-reviewed-readme-link
+    data-reviewed-readme-blob={reviewedReadmeLink.readmeBlobSha}
+  >
+    Read the README reviewed <time datetime={reviewedReadmeLink.reviewedAt}>{reviewedDate}</time>.
+  </a>
+</div>

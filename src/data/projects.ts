@@ -34,6 +34,30 @@ export const CATEGORIES = {
 } as const;
 export type Category = keyof typeof CATEGORIES;
 
+/** Identifies separately reviewed upstream documentation, not the embedded README body. */
+export interface ReviewedReadmeLink {
+  commitSha: string;
+  readmeBlobSha: string;
+  reviewedAt: string;
+}
+
+/** Reject malformed authored review identities before rendering a public link. */
+export function validateReviewedReadmeLink(value: ReviewedReadmeLink): void {
+  if (!/^[a-f0-9]{40}$/.test(value.commitSha)) {
+    throw new Error('Reviewed README commit SHA must contain exactly 40 lowercase hexadecimal characters.');
+  }
+  if (!/^[a-f0-9]{40}$/.test(value.readmeBlobSha)) {
+    throw new Error('Reviewed README blob SHA must contain exactly 40 lowercase hexadecimal characters.');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value.reviewedAt)) {
+    throw new Error('Reviewed README review date must use YYYY-MM-DD.');
+  }
+  const timestamp: number = Date.parse(`${value.reviewedAt}T00:00:00.000Z`);
+  if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== value.reviewedAt) {
+    throw new Error('Reviewed README review date must be a valid calendar date.');
+  }
+}
+
 export interface Project {
   slug: string;
   repo: string;
@@ -44,6 +68,8 @@ export interface Project {
   name: string;
   tagline: string;
   summary: string;
+  /** Separately reviewed upstream README link; never attributes the embedded documentation. */
+  reviewedReadmeLink?: ReviewedReadmeLink;
   highlights?: string[];
   /** What the app needs to run, as the README states it (shown next to the download). */
   requires?: string[];
@@ -275,6 +301,11 @@ export const PROJECTS: Project[] = [
     platforms: ['macOS'],
     categories: ['security'],
     name: 'MacScope',
+    reviewedReadmeLink: {
+      commitSha: '4d822c1558fc93c63e201850abebca8196eba275',
+      readmeBlobSha: 'ce5ed0a5d54b9e9d56cf7ca1874267c4251d09a6',
+      reviewedAt: '2026-12-13',
+    },
     tagline: 'Security posture and vulnerability scanning that changes nothing.',
     summary:
       'An evidence-preserving macOS security workbench combining native posture checks, software inventory and vulnerability data with traceable findings and coverage limits.',
