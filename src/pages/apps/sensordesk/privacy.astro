@@ -1,0 +1,96 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import AnchorHeading from '../../../components/AnchorHeading.astro';
+import { pageGraph, webPage } from '../../../lib/seo';
+
+const title = 'SensorDesk privacy policy';
+const description =
+  'SensorDesk for Mac processes readings on your Mac. Hideouts receives no sensor readings or imported files. The app requires no account and uses no advertising, analytics or tracking services.';
+const path = '/apps/sensordesk/privacy/';
+const jsonLd = pageGraph(webPage({ name: title, path, description }), [
+  { name: 'Apps', path: '/apps/' },
+  { name: 'SensorDesk', path: '/apps/sensordesk/' },
+  { name: 'Privacy policy', path },
+]);
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <PageHeader eyebrow="Mac App Store edition" title={title} lead={description}>
+    <nav class="mt-7 flex flex-wrap gap-3" aria-label="SensorDesk">
+      <a href="/apps/sensordesk/" class="btn btn-ghost">
+        Overview
+      </a>
+      <a href="/apps/sensordesk/support/" class="btn btn-ghost">
+        Support
+      </a>
+    </nav>
+  </PageHeader>
+  <div class="container-x pt-10">
+    <div class="prose-readme max-w-[46rem]">
+      <AnchorHeading id="readings">What the app reads</AnchorHeading>
+      <p>
+        During sampling, SensorDesk checks available light, lid state, power, battery, thermal and Wi-Fi link data to
+        show readings, trends and estimates. The network permission lets CoreWLAN read the Wi-Fi link. SensorDesk sends
+        no data over the network and does not read network names or access point identifiers. The hardware inventory
+        displays device labels and counts.
+      </p>
+      <AnchorHeading id="inputs">Optional inputs</AnchorHeading>
+      <p>
+        The sound meter uses microphone samples to calculate levels and never saves audio. The trackpad panel shows
+        contact positions and pressure in its test area. Supported headphones and controllers provide their own motion
+        data.
+      </p>
+      <AnchorHeading id="sensors">Connected sensors</AnchorHeading>
+      <p>
+        A Bluetooth scan uses nearby sensor names, identifiers and signal strength for device selection. Readings from a
+        selected Bluetooth or USB sensor can include environmental data or heart rate. A connected backup power supply
+        can report its status and charge.
+      </p>
+      <AnchorHeading id="motion">Live iPhone and Apple Watch motion</AnchorHeading>
+      <p>
+        Start listening makes this Mac discoverable as a SensorDesk receiver over Bluetooth. Compare the code and
+        approve each device before you start streaming. Each encrypted link shares motion, model type and diagnostics.
+        Optional iPhone sensors include magnetic field, heading, pressure, relative altitude, battery and proximity.
+        Stop listening or leave both Live 3D and Compare to end reception. Bluetooth identifiers and pairing codes stay
+        in memory. Live streams exclude health readings.
+      </p>
+      <p>
+        Record live devices keeps up to 90,000 readings in memory for playback until you clear the recording or close
+        the window. You can export a companion recording as CSV or JSON, or combine it with Mac history in one JSON
+        file. These files are readable as plain text. Save test stores only the model and observed sensor types in a
+        separate local library until you choose Remove saved test.
+      </p>
+      <AnchorHeading id="files">Files and health readings</AnchorHeading>
+      <p>
+        An iPhone file can include battery, motion, heading, magnetic field and air pressure. A Watch code can include
+        battery level and recorded heart rate. These snapshots are for local display. Clear the snapshot or leave its
+        tab to remove it. The original file stays where you saved it.
+      </p>
+      <AnchorHeading id="retention">Retention and sharing</AnchorHeading>
+      <p>
+        SensorDesk keeps the latest 600 regular polls in memory. Pause stops new polls. Clear history or quit to discard
+        the samples. Mac history CSV export saves that history, including timestamps and errors, in plain text where you
+        choose. It excludes audio, touches, accessories and imported snapshots.
+      </p>
+      <p>
+        The optional hardware report saves a separate JSON file after you review it. It contains catalog hardware
+        details, the macOS major and minor version and measurement summaries. It excludes names, serial numbers, dates,
+        network details, paths and capture history. Hardware details may distinguish a configuration.
+      </p>
+      <p>
+        Add to library stores checked hardware summaries locally until you remove them in Hardware inventory → Library →
+        Saved reports. The library keeps no source filenames, file locations or import dates. Clear history leaves these
+        reports in place. Synced folders may share files through your storage provider. Delete saved files in Finder.
+      </p>
+      <AnchorHeading id="controls">Your choices</AnchorHeading>
+      <p>
+        Start only the optional inputs you want to use. Use the stop control for each active reader to end its session.
+        Review or revoke permissions in System Settings under Privacy &amp; Security.
+      </p>
+      <p>
+        For questions about this policy, <a href="/apps/sensordesk/support/#contact">contact SensorDesk support</a>.
+      </p>
+    </div>
+  </div>
+</Base>

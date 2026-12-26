@@ -36,6 +36,7 @@ export interface ShowcaseProject {
   stageNote: string;
   capabilities: readonly string[];
   source: ShowcaseSource;
+  appPage?: `/apps/${string}/`;
   publicPreview?: { url: `https://${string}`; label: string };
   editions?: readonly { name: string; platforms: readonly ShowcasePlatform[]; description: string }[];
   artwork?: ShowcaseArtwork;
@@ -449,8 +450,32 @@ export const SHOWCASE_PROJECTS: readonly ShowcaseProject[] = [
   },
 ];
 
-export function showcaseHref(project: ShowcaseProject): `/projects/${string}/` {
-  return `/projects/${project.slug}/`;
+/** The Store edition has a dedicated product page alongside its support and privacy pages. */
+export const SENSOR_DESK = {
+  slug: 'sensordesk',
+  name: 'SensorDesk',
+  kind: 'app',
+  appPage: '/apps/sensordesk/',
+  tagline: 'See what changes when you start a demanding task, plug in or move closer to your router.',
+  summary:
+    'Follow power draw, battery temperature and Wi-Fi signal over time. Compare readings side by side and save the results on your Mac.',
+  platforms: ['macOS'],
+  stage: 'preview',
+  stageLabel: 'Mac App Store preview',
+  stageNote: 'Requires macOS 15 or later. Available readings depend on your hardware, permissions and power state.',
+  capabilities: [
+    'Open Mac overview to check power, battery charge and thermal state. On supported notebooks, check the lid state or test the trackpad.',
+    'Choose a reading in the sidebar to see its history. In Capture insights, compare any two available numeric channels.',
+    'Check Sensor coverage to see which of 22 channels your Mac reports and why a reading may be missing. Save a hardware report for comparison.',
+    'Pause sampling and export your Mac history as CSV. SensorDesk keeps the latest 600 regular samples in memory until you clear history or quit.',
+    'Connect supported Bluetooth or USB sensors, check a backup power supply or view motion from compatible headphones and controllers.',
+    'Try the optional sound meter to see microphone input levels without saving audio. Mac monitoring works even if you decline microphone access.',
+  ],
+  source: { availability: 'closed-source' },
+} as const satisfies ShowcaseProject;
+
+export function showcaseHref(project: ShowcaseProject): `/projects/${string}/` | `/apps/${string}/` {
+  return project.appPage ?? `/projects/${project.slug}/`;
 }
 
 export function showcaseSourceLabel(project: ShowcaseProject): string {
@@ -463,7 +488,7 @@ export function showcaseSourceLabel(project: ShowcaseProject): string {
 }
 
 export function showcaseApps(): readonly ShowcaseProject[] {
-  return SHOWCASE_PROJECTS.filter((project) => project.kind === 'app');
+  return [...SHOWCASE_PROJECTS.filter((project) => project.kind === 'app'), SENSOR_DESK];
 }
 
 export function showcaseWebsites(): readonly ShowcaseProject[] {
