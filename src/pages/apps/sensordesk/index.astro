@@ -1,0 +1,130 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import { SENSOR_DESK as app, showcaseSourceLabel } from '../../../data/showcase';
+import { pageGraph, siteUrl, webPage } from '../../../lib/seo';
+
+const title = 'SensorDesk for Mac';
+const description = app.summary;
+const path = app.appPage;
+const jsonLd = pageGraph(
+  webPage({
+    name: title,
+    path,
+    description,
+    extra: {
+      mainEntity: {
+        '@type': 'SoftwareApplication',
+        name: app.name,
+        url: siteUrl(path),
+        operatingSystem: 'macOS 15 or later',
+        applicationCategory: 'UtilitiesApplication',
+        description,
+      },
+    },
+  }),
+  [
+    { name: 'Apps', path: '/apps/' },
+    { name: app.name, path },
+  ],
+);
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <article data-pagefind-body data-pagefind-meta={`title:${app.name}`}>
+    <header class="relative overflow-hidden border-b border-line">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+      <div class="container-x relative grid items-center gap-10 py-16 lg:grid-cols-[1.15fr_1fr] lg:py-24">
+        <div>
+          <p class="eyebrow">{app.stageLabel}</p>
+          <h1 class="mt-4 text-5xl font-semibold tracking-tight text-ink sm:text-6xl">{app.name}</h1>
+          <p class="mt-5 max-w-xl text-xl leading-8 text-pretty text-ink">{app.tagline}</p>
+          <p class="mt-4 max-w-xl text-base leading-7 text-ink-2">{description}</p>
+          <nav class="mt-8 flex flex-wrap gap-3" aria-label="SensorDesk">
+            <a href="/apps/sensordesk/support/" class="btn btn-primary">
+              Get support <Icon name="arrow-right" size={16} />
+            </a>
+            <a href="/apps/sensordesk/privacy/" class="btn btn-ghost">
+              Privacy policy
+            </a>
+          </nav>
+        </div>
+        <figure class="card p-6 sm:p-8">
+          <figcaption class="eyebrow">Wi-Fi · Illustrative readings</figcaption>
+          <dl class="mt-5 space-y-5">
+            <div>
+              <dt class="text-sm text-ink-2">Signal strength</dt>
+              <dd class="mt-1 font-mono text-2xl font-medium text-ink">
+                −60 dBm
+                <div aria-hidden="true" class="mt-2 h-2 rounded-full bg-surface-2">
+                  <div class="h-full w-4/5 rounded-full bg-accent"></div>
+                </div>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm text-ink-2">Background noise</dt>
+              <dd class="mt-1 font-mono text-2xl font-medium text-ink">
+                −90 dBm
+                <div aria-hidden="true" class="mt-2 h-2 rounded-full bg-surface-2">
+                  <div class="h-full w-1/5 rounded-full bg-ink-3"></div>
+                </div>
+                <div aria-hidden="true" class="mt-2 flex justify-between text-xs text-ink-3">
+                  <span>−100 dBm</span>
+                  <span>−50 dBm</span>
+                </div>
+              </dd>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-5">
+              <dt class="text-base font-medium text-ink">Signal above noise</dt>
+              <dd class="font-mono text-2xl font-semibold text-accent">30 dB</dd>
+            </div>
+          </dl>
+          <p class="mt-4 text-sm leading-6 text-ink-2">
+            Try moving between rooms with your MacBook. Compare the gap between signal and noise before and after the
+            move.
+          </p>
+        </figure>
+      </div>
+    </header>
+    <section class="container-x pt-12" aria-labelledby="measurements">
+      <h2 id="measurements" class="text-3xl font-semibold tracking-tight text-ink">
+        What can your Mac measure?
+      </h2>
+      <p class="mt-3 max-w-3xl text-base leading-7 text-ink-2">{app.stageNote}</p>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {app.capabilities.map((capability) => (
+          <li class="card p-5 leading-7 text-ink-2">{capability}</li>
+        ))}
+      </ul>
+    </section>
+    <section class="container-x pt-12" aria-labelledby="local">
+      <div class="grid gap-8 border-t border-line pt-10 md:grid-cols-2">
+        <div>
+          <p class="eyebrow">{showcaseSourceLabel(app)}</p>
+          <h2 id="local" class="mt-3 text-2xl font-semibold tracking-tight text-ink">
+            No sign-in required
+          </h2>
+          <p class="mt-3 leading-7 text-ink-2">
+            The sandboxed Mac app processes readings locally. You choose where to save exports. A folder managed by a
+            sync provider can share those files across your devices.
+          </p>
+        </div>
+        <div>
+          <p class="eyebrow">Optional companions</p>
+          <h2 class="mt-3 text-2xl font-semibold tracking-tight text-ink">See motion in 3D</h2>
+          <p class="mt-3 leading-7 text-ink-2">
+            With compatible iPhone or Apple Watch companion software installed separately, approve a Bluetooth
+            connection to view motion, record a session and export it as CSV or JSON.
+          </p>
+          <a
+            href="/apps/sensordesk/support/#companions"
+            class="mt-4 inline-flex items-center gap-2 font-medium text-accent hover:underline"
+          >
+            Follow the pairing steps <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>

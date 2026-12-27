@@ -1,0 +1,92 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import AnchorHeading from '../../../components/AnchorHeading.astro';
+import { pageGraph, webPage } from '../../../lib/seo';
+
+const title = 'SensorDesk support';
+const supportEmail = 'julian@hideouts.io';
+const description = 'Find a missing reading, check a permission or save a capture in SensorDesk for Mac.';
+const path = '/apps/sensordesk/support/';
+const jsonLd = pageGraph(webPage({ type: 'ContactPage', name: title, path, description }), [
+  { name: 'Apps', path: '/apps/' },
+  { name: 'SensorDesk', path: '/apps/sensordesk/' },
+  { name: 'Support', path },
+]);
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <PageHeader eyebrow="Mac App Store edition" title={title} lead={description}>
+    <nav class="mt-7 flex flex-wrap gap-3" aria-label="SensorDesk">
+      <a href="#contact" class="btn btn-primary">
+        Contact support
+      </a>
+      <a href="/apps/sensordesk/" class="btn btn-ghost">
+        Overview
+      </a>
+      <a href="/apps/sensordesk/privacy/" class="btn btn-ghost">
+        Privacy policy
+      </a>
+    </nav>
+  </PageHeader>
+  <div class="container-x pt-10">
+    <div class="prose-readme max-w-[46rem]">
+      <AnchorHeading id="missing">Why is a reading missing?</AnchorHeading>
+      <p>
+        Choose <strong>Sensor coverage</strong> in the sidebar. Each channel shows a value or an explanation. A desktop
+        Mac may have no battery or lid sensor. On a notebook, charging estimates can disappear when the battery is full.
+        Wi-Fi measurements depend on your active wireless connection.
+      </p>
+      <AnchorHeading id="compare">How do I compare two readings?</AnchorHeading>
+      <p>
+        Resume sampling and open <strong>Capture insights</strong>. Choose two numeric readings available on your Mac.
+        Try Wi-Fi signal and radio noise, or system draw and battery temperature. A sensor that updates slowly can
+        return the same value for several samples. A correlation needs variation in both readings.
+      </p>
+      <AnchorHeading id="permissions">Why does a sensor ask for permission?</AnchorHeading>
+      <p>
+        The sound meter needs microphone access to display digital input levels. Bluetooth connects nearby accessories
+        and companion devices. Headphone motion needs compatible headphones and motion access. Review permissions in
+        <strong>System Settings → Privacy &amp; Security</strong>. You can still monitor Mac readings if you decline
+        these optional inputs.
+      </p>
+      <AnchorHeading id="companions">How do I connect a companion?</AnchorHeading>
+      <p>Live motion requires a compatible device with the separate SensorDesk companion app installed.</p>
+      <ol>
+        <li>
+          On the Mac, open <strong>Connected sensors → Phone &amp; Watch → Live 3D</strong> and choose
+          <strong>Start listening</strong>.
+        </li>
+        <li>
+          On your device, choose <strong>Find Mac</strong> and select your Mac.
+        </li>
+        <li>
+          Compare the six digits on both screens. Approve only a match, then choose <strong>Start live</strong>
+          on the device.
+        </li>
+        <li>
+          Keep the device nearby with the app open. Choose <strong>Stop listening</strong> when finished.
+        </li>
+      </ol>
+      <AnchorHeading id="sessions">How do I keep or delete a session?</AnchorHeading>
+      <p>
+        Choose <strong>Export → Mac readings · CSV</strong> before you clear history or close the window. For Live 3D,
+        stop recording before you export. Use <strong>Complete session · JSON</strong> to save the Mac capture and
+        companion recording together. <strong>Clear history</strong> and <strong>Clear recording</strong> affect
+        separate data. Delete exported files in Finder.
+      </p>
+      <p>
+        To remove a report, open <strong>Sensor coverage → Hardware inventory → Library → Saved reports</strong>. For
+        saved iPhone sensor availability, choose <strong>Remove saved test</strong> in the companion library.
+      </p>
+      <AnchorHeading id="contact">Contact support</AnchorHeading>
+      <p>
+        Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a> for help with SensorDesk or questions about privacy.
+      </p>
+      <p>
+        Include your SensorDesk version, macOS version, Mac model and steps to reproduce the problem. Leave out pairing
+        codes, serial numbers, health readings and private files.
+      </p>
+    </div>
+  </div>
+</Base>

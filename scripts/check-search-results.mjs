@@ -37,6 +37,7 @@ try {
   assert.ok(kinds.has('App'), 'The search index has no app result');
   assert.ok(kinds.has('Research'), 'The search index has no research result');
   for (const target of [
+    { query: 'SensorDesk', route: '/apps/sensordesk/', kind: 'App' },
     { query: 'ParkHaven', route: '/projects/parkhaven/', kind: 'App' },
     { query: 'FinSwimLA', route: '/projects/finswimla/', kind: 'Website' },
     { query: 'ScreenLight', route: '/projects/screenlight/', kind: 'Experiment' },
@@ -54,7 +55,7 @@ try {
   assert.ok((await stat(join(output, 'colophon/index.html'))).isFile(), 'The general page is missing');
   assert.equal(searchResultKind('/colophon/'), 'Page');
   console.log(
-    `Search result labels passed for ${results.length} built results, four curated routes and a general page`,
+    `Search result labels passed for ${results.length} built results, five curated routes and a general page`,
   );
 } finally {
   globalThis.fetch = originalFetch;
